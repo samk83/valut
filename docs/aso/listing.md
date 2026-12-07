@@ -641,7 +641,7 @@ Private Vault 將你選擇的照片和影片保存在 iPhone 或 iPad 上的加�
 
 ## fr-FR
 
-**Name**: `Private Vault: Photos Secrètes`  
+**Name**: `Private Vault: photos secrètes`  
 **Subtitle**: `Masquer vidéos, album à code`  
 **Keywords**: `coffre,cacher,caché,privé,galerie,image,mot de passe,cadenas,verrou,chiffré,sécurité,hors ligne,pin`
 
@@ -684,7 +684,7 @@ PRIX
 
 **스크린샷 문구** (순서대로):
 
-1. Cachez photos et vidéos — Dans un coffre que vous seul ouvrez
+1. Cachez photos et vidéos — Dans un coffre que vous seul pouvez ouvrir
 2. Deux verrous, pas un seul — Face ID ou code, puis votre PIN
 3. Import facile — Copiés dans le coffre, originaux intacts
 4. Sans compte ni serveur — Rien ne nous est envoyé. Aucun pistage.
@@ -694,7 +694,7 @@ PRIX
 
 ## it
 
-**Name**: `Private Vault: Foto Segrete`  
+**Name**: `Private Vault: Foto segrete`  
 **Subtitle**: `Nascondi video, album con PIN`  
 **Keywords**: `cassaforte,nascosto,privato,galleria,immagini,password,lucchetto,blocco,sicuro,cifrato,offline`
 
@@ -721,11 +721,11 @@ USO QUOTIDIANO
 
 NUOVO TELEFONO? PORTA CON TE LA CASSAFORTE, GRATIS
 • “Move to a new phone” invia la cassaforte direttamente dal vecchio telefono al nuovo tramite il tuo Wi-Fi. Resta crittografata per tutto il tragitto e non passa mai da Internet.
-• Backup crittografato facoltativo in una cartella a tua scelta, come iCloud Drive. Se elimini l’app o perdi il telefono, puoi ripristinarla con la chiave di recupero di 52 caratteri. Gratis.
+• Backup crittografato facoltativo in una cartella a tua scelta, come iCloud Drive. Se elimini l’app o perdi il telefono, puoi ripristinare la cassaforte con la chiave di recupero di 52 caratteri. Gratis.
 
 PREZZO
 • Gratis: fino a 100 foto e video, con tutte le funzioni di sicurezza.
-• Lifetime Premium: illimitato, con un solo pagamento. Nessun abbonamento. Supporta In famiglia.
+• Lifetime Premium: illimitato, con un solo pagamento. Nessun abbonamento. Compatibile con In famiglia.
 
 DA LEGGERE PRIMA DI INIZIARE
 • Nessuno, nemmeno lo sviluppatore, può reimpostare il tuo PIN o vedere la tua cassaforte. Conserva la chiave di recupero in un posto sicuro: è l’unico modo per ripristinare un backup.
@@ -769,7 +769,7 @@ DA LEGGERE PRIMA DI INIZIARE
 • استورد من تطبيق الصور. ينسخ التطبيق كل عنصر إلى الخزنة ولا يلمس النسخ الأصلية أبدًا.
 • الصور والفيديوهات التي تلتقطها بكاميرا التطبيق تذهب مباشرة إلى الخزنة، ولا تُحفظ في مكتبة الصور.
 • يُقفل فور مغادرتك التطبيق ويُموّه معاينته في مبدّل التطبيقات.
-• رتّب صورك في ألبومات. المس مطولًا ثم اسحب لتحديد عدة صور مرة واحدة.
+• رتّب صورك في ألبومات. المس مع الاستمرار ثم اسحب لتحديد عدة صور مرة واحدة.
 • مصمم لـ iPhone وiPad. واجهة التطبيق باللغة الإنجليزية حاليًا.
 
 هاتف جديد؟ خذ خزنتك معك مجانًا
@@ -800,7 +800,7 @@ DA LEGGERE PRIMA DI INIZIARE
 
 ## nl-NL
 
-**Name**: `Private Vault: Geheime Foto's`  
+**Name**: `Private Vault: Geheime foto's`  
 **Subtitle**: `Verberg video's, album met pin`  
 **Keywords**: `kluis,verborgen,privé,galerij,afbeeldingen,wachtwoord,slot,vergrendelen,veilig,versleuteld,offline`
 
@@ -818,11 +818,11 @@ ECHTE VERSLEUTELING, NIET ALLEEN EEN VERGRENDELSCHERM
 • Twee sloten: de app vraagt eerst de vergrendeling van je apparaat (Face ID, Touch ID of toegangscode) en daarna je pincode of patroon.
 • Geen account en geen servers. De app stuurt je foto's, video's of pincode nergens naartoe.
 
-ELKE DAG
+DAGELIJKS GEBRUIK
 • Importeer uit Foto's. De app kopieert elk item naar de kluis en raakt je originelen nooit aan.
 • Foto's en video's die je met de camera in de app maakt, gaan direct de kluis in, nooit naar je fotobibliotheek.
 • Vergrendelt zodra je de app verlaat en vervaagt het voorbeeld in de appkiezer.
-• Orden foto's in albums. Houd ingedrukt en sleep om er veel tegelijk te kiezen.
+• Orden foto's in albums. Houd ingedrukt en sleep om er meerdere tegelijk te selecteren.
 • Voor iPhone en iPad. De app is voorlopig in het Engels.
 
 NIEUWE TELEFOON? NEEM JE KLUIS MEE, GRATIS
@@ -836,14 +836,14 @@ PRIJS
 LEES DIT VOORDAT JE BEGINT
 • Niemand, ook de ontwikkelaar niet, kan je pincode opnieuw instellen of je kluis inzien. Bewaar je herstelsleutel op een veilige plek: het is de enige manier om een back-up terug te zetten.
 • Na 3 foute pogingen wacht je 1 minuut tot de volgende poging, daarna 5 minuten, 15 minuten en 1 uur.
-• De kluis zit niet in iCloud- of computerback-ups. Zet de versleutelde back-up van de app aan en bewaar je herstelsleutel, anders wordt de kluis gewist als je de app verwijdert of het apparaat herstelt.
+• De kluis zit niet in iCloud- of computerback-ups. Zet de versleutelde back-up van de app aan en bewaar je herstelsleutel, anders wordt de kluis gewist als je de app verwijdert of het apparaat opnieuw instelt.
 • Bewaar aparte kopieën van alles wat je niet kwijt mag raken.
 ```
 **In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `Foto's en video's onbeperkt. Eén betaling.`
 
 **스크린샷 문구** (순서대로):
 
-1. Verberg foto's en video's — In een kluis die alleen jij opent
+1. Verberg foto's en video's — In een kluis die alleen jij kunt openen
 2. Twee sloten, niet één — Face ID of code, dan je pincode
 3. Makkelijk importeren — Gekopieerd, originelen blijven staan
 4. Geen account, geen servers — We ontvangen niets. Geen tracking.

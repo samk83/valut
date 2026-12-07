@@ -1065,7 +1065,7 @@
       ]
     },
     "fr-FR": {
-      "title": "Private Vault: Photos Secrètes",
+      "title": "Private Vault: photos secrètes",
       "subtitle": "Masquer vidéos, album à code",
       "keywords": [
         "coffre",
@@ -1122,7 +1122,7 @@
       "shots": [
         [
           "Cachez photos et vidéos",
-          "Dans un coffre que vous seul ouvrez"
+          "Dans un coffre que vous seul pouvez ouvrir"
         ],
         [
           "Deux verrous, pas un seul",
@@ -1151,7 +1151,7 @@
       ]
     },
     "it": {
-      "title": "Private Vault: Foto Segrete",
+      "title": "Private Vault: Foto segrete",
       "subtitle": "Nascondi video, album con PIN",
       "keywords": [
         "cassaforte",
@@ -1185,11 +1185,11 @@
         "",
         "NUOVO TELEFONO? PORTA CON TE LA CASSAFORTE, GRATIS",
         "• “Move to a new phone” invia la cassaforte direttamente dal vecchio telefono al nuovo tramite il tuo Wi-Fi. Resta crittografata per tutto il tragitto e non passa mai da Internet.",
-        "[BACKUP]• Backup crittografato facoltativo in una cartella a tua scelta, come iCloud Drive. Se elimini l’app o perdi il telefono, puoi ripristinarla con la chiave di recupero di 52 caratteri. Gratis.",
+        "[BACKUP]• Backup crittografato facoltativo in una cartella a tua scelta, come iCloud Drive. Se elimini l’app o perdi il telefono, puoi ripristinare la cassaforte con la chiave di recupero di 52 caratteri. Gratis.",
         "",
         "PREZZO",
         "• Gratis: fino a 100 foto e video, con tutte le funzioni di sicurezza.",
-        "• Lifetime Premium: illimitato, con un solo pagamento. Nessun abbonamento. Supporta In famiglia.",
+        "• Lifetime Premium: illimitato, con un solo pagamento. Nessun abbonamento. Compatibile con In famiglia.",
         "",
         "DA LEGGERE PRIMA DI INIZIARE",
         "[NOBACKUP]• Il PIN non si può reimpostare. Se dimentichi PIN o sequenza, nessuno, nemmeno lo sviluppatore, può aprire la cassaforte.",
@@ -1265,7 +1265,7 @@
         "• استورد من تطبيق الصور. ينسخ التطبيق كل عنصر إلى الخزنة ولا يلمس النسخ الأصلية أبدًا.",
         "• الصور والفيديوهات التي تلتقطها بكاميرا التطبيق تذهب مباشرة إلى الخزنة، ولا تُحفظ في مكتبة الصور.",
         "• يُقفل فور مغادرتك التطبيق ويُموّه معاينته في مبدّل التطبيقات.",
-        "• رتّب صورك في ألبومات. المس مطولًا ثم اسحب لتحديد عدة صور مرة واحدة.",
+        "• رتّب صورك في ألبومات. المس مع الاستمرار ثم اسحب لتحديد عدة صور مرة واحدة.",
         "• مصمم لـ iPhone وiPad. واجهة التطبيق باللغة الإنجليزية حاليًا.",
         "",
         "هاتف جديد؟ خذ خزنتك معك مجانًا",
@@ -1320,7 +1320,7 @@
       ]
     },
     "nl-NL": {
-      "title": "Private Vault: Geheime Foto's",
+      "title": "Private Vault: Geheime foto's",
       "subtitle": "Verberg video's, album met pin",
       "keywords": [
         "kluis",
@@ -1345,11 +1345,11 @@
         "[2STEP]• Twee sloten: de app vraagt eerst de vergrendeling van je apparaat (Face ID, Touch ID of toegangscode) en daarna je pincode of patroon.",
         "• Geen account en geen servers. De app stuurt je foto's, video's of pincode nergens naartoe.",
         "",
-        "ELKE DAG",
+        "DAGELIJKS GEBRUIK",
         "• Importeer uit Foto's. De app kopieert elk item naar de kluis en raakt je originelen nooit aan.",
         "• Foto's en video's die je met de camera in de app maakt, gaan direct de kluis in, nooit naar je fotobibliotheek.",
         "• Vergrendelt zodra je de app verlaat en vervaagt het voorbeeld in de appkiezer.",
-        "• Orden foto's in albums. Houd ingedrukt en sleep om er veel tegelijk te kiezen.",
+        "• Orden foto's in albums. Houd ingedrukt en sleep om er meerdere tegelijk te selecteren.",
         "• Voor iPhone en iPad. De app is voorlopig in het Engels.",
         "",
         "NIEUWE TELEFOON? NEEM JE KLUIS MEE, GRATIS",
@@ -1364,8 +1364,8 @@
         "[NOBACKUP]• Je pincode kan niet opnieuw worden ingesteld. Vergeet je je pincode of patroon, dan kan niemand, ook de ontwikkelaar niet, de kluis openen.",
         "[BACKUP]• Niemand, ook de ontwikkelaar niet, kan je pincode opnieuw instellen of je kluis inzien. Bewaar je herstelsleutel op een veilige plek: het is de enige manier om een back-up terug te zetten.",
         "• Na 3 foute pogingen wacht je 1 minuut tot de volgende poging, daarna 5 minuten, 15 minuten en 1 uur.",
-        "[NOBACKUP]• De kluis zit niet in iCloud- of computerback-ups. Als je de app verwijdert of het apparaat herstelt, wordt hij gewist. Gebruik 'Move to a new phone' voordat je van telefoon wisselt.",
-        "[BACKUP]• De kluis zit niet in iCloud- of computerback-ups. Zet de versleutelde back-up van de app aan en bewaar je herstelsleutel, anders wordt de kluis gewist als je de app verwijdert of het apparaat herstelt.",
+        "[NOBACKUP]• De kluis zit niet in iCloud- of computerback-ups. Als je de app verwijdert of het apparaat wist, wordt hij gewist. Gebruik 'Move to a new phone' voordat je van telefoon wisselt.",
+        "[BACKUP]• De kluis zit niet in iCloud- of computerback-ups. Zet de versleutelde back-up van de app aan en bewaar je herstelsleutel, anders wordt de kluis gewist als je de app verwijdert of het apparaat opnieuw instelt.",
         "• Bewaar aparte kopieën van alles wat je niet kwijt mag raken."
       ],
       "iap": {
@@ -1375,7 +1375,7 @@
       "shots": [
         [
           "Verberg foto's en video's",
-          "In een kluis die alleen jij opent"
+          "In een kluis die alleen jij kunt openen"
         ],
         [
           "Twee sloten, niet één",
