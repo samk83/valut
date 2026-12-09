@@ -48,10 +48,15 @@ for c in countries:
 os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
 out = os.path.join(HERE, "results", datetime.date.today().isoformat() + ".csv")
 prev = sorted(f for f in glob.glob(os.path.join(HERE, "results", "*.csv")) if f != out)
+# A partial run (some countries only) keeps the other countries already measured today.
+kept = []
+if os.path.exists(out):
+    with open(out, encoding="utf-8-sig", newline="") as f:
+        kept = [r for r in list(csv.reader(f))[1:] if r and r[0] not in countries]
 with open(out, "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
     w.writerow(["country", "keyword", "rank", "results", "top1", "top1_ratings"])
-    w.writerows(rows)
+    w.writerows(kept + rows)
 print("wrote", out)
 
 if "--compare" in sys.argv and prev:
