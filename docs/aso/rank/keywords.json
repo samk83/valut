@@ -1,0 +1,8 @@
+{
+  "_note": "Search terms tracked per App Store country. Edit freely; rank.py reads this file.",
+  "app_id": 6832844680,
+  "us": ["private vault", "secret photos", "photo vault", "hide photos", "private photo vault", "secret photo vault", "photo locker", "hidden photos", "video vault", "private photos", "secret album", "lock photos", "photo safe", "hide videos", "vault", "private album", "photo lock", "calculator vault", "conceal photos", "pin lock photos", "secret vault", "encrypted photos", "hide pictures", "album lock", "fotos secretas", "ocultar fotos", "bóveda de fotos"],
+  "ca": ["private vault", "secret photos", "photo vault", "hide photos", "private photo vault", "secret photo vault", "photo locker", "hidden photos", "video vault", "private photos", "secret album", "lock photos", "photo safe", "hide videos", "vault", "private album", "photo lock", "calculator vault", "conceal photos", "pin lock photos", "secret vault", "encrypted photos", "hide pictures", "album lock"],
+  "kr": ["사진 금고", "사진숨기기", "비밀 앨범", "비밀앨범", "사진 잠금", "금고", "동영상 금고", "사진 숨김", "비밀사진", "사진보관함", "사진 보관함", "나만의 사진", "private vault", "갤러리 잠금", "비밀금고", "사진 비밀번호", "앨범 잠금", "동영상 숨기기", "시크릿 앨범", "보안폴더"],
+  "jp": ["写真 金庫", "秘密 写真", "写真 隠す", "写真 ロック", "秘密のアルバム", "写真 非表示", "動画 隠す", "金庫", "private vault", "写真 鍵", "シークレット", "アルバム ロック", "隠しフォルダ", "写真 保護", "動画 金庫", "鍵付きアルバム", "写真保存", "写真 保管庫"]
+}
