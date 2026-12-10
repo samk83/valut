@@ -1,5 +1,5 @@
 {
-  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'.",
+  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'. 2026-12-08: ko/ja store names changed to native-language names (owner picked ko option 1); fallbacks: ko '나만의 사진 보관함: 비밀앨범 금고', ja '自分だけの写真保管庫：鍵付きアルバム'. 2026-12-10: ko/ja names reordered so the most searched term leads (KR top apps lead with 비밀앨범, JP leader is 鍵付きアルバム with 229k ratings); owner's 'my own storage' wording kept after the colon.",
   "copyright": "2026 JellyDock",
   "categories": [
     "UTILITIES",
@@ -93,9 +93,11 @@
       ]
     },
     "ko": {
-      "title": "Private Vault: 비밀앨범 사진·동영상 금고",
-      "subtitle": "사진숨기기·앨범 잠금·보안폴더",
+      "title": "비밀앨범 금고: 나만의 사진·동영상 보관함",
+      "subtitle": "사진숨기기·잠금 비밀 갤러리·보안폴더",
       "keywords": [
+        "private",
+        "vault",
         "사진잠금",
         "사진숨김",
         "비밀사진",
@@ -106,9 +108,7 @@
         "비밀번호",
         "잠금앱",
         "사진보관",
-        "보관함",
         "프라이버시",
-        "갤러리",
         "동영상숨기기",
         "비공개",
         "사생활",
@@ -118,7 +118,7 @@
       ],
       "promoText": "사진과 동영상을 iPhone·iPad 안에서 암호화된 금고에 숨기세요. 계정·클라우드·광고 없음. 100개까지 무료, 한 번 결제로 평생 무제한.",
       "description": [
-        "Private Vault는 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 금고에 보관합니다. 계정도, 클라우드도, 광고도 없습니다.",
+        "이 앱은 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 금고에 보관합니다. 계정도, 클라우드도, 광고도 없습니다.",
         "",
         "잠금 화면이 아니라 진짜 암호화",
         "• 모든 사진·동영상을 이 기기 안에서 AES-256-GCM으로 암호화합니다.",
@@ -185,9 +185,11 @@
       ]
     },
     "ja": {
-      "title": "Private Vault: 鍵付きアルバム・写真金庫",
-      "subtitle": "動画も隠せる秘密の写真保存",
+      "title": "鍵付きアルバム：自分だけの写真・動画保管庫",
+      "subtitle": "写真を隠す秘密の写真保存・金庫",
       "keywords": [
+        "private",
+        "vault",
         "シークレット",
         "非表示",
         "ロック",
@@ -198,11 +200,8 @@
         "保護",
         "画像",
         "隠し",
-        "隠す",
         "セキュリティ",
         "オフライン",
-        "保管",
-        "カギ",
         "プライバシー",
         "アプリロック",
         "隠しフォルダ",
@@ -210,7 +209,7 @@
       ],
       "promoText": "秘密の幸せな瞬間を、あなただけに。写真と動画をiPhoneの中で暗号化して保管。アカウント・クラウド・広告なし。100件まで無料、1回の購入でずっと無制限。",
       "description": [
-        "Private Vaultは、選んだ写真と動画をiPhone・iPadの中の暗号化された金庫に保管します。アカウントもクラウドも広告もありません。",
+        "このアプリは、選んだ写真と動画をiPhone・iPadの中の暗号化された金庫に保管します。アカウントもクラウドも広告もありません。",
         "",
         "恋人との旅行、記念日、ふたりだけの写真。誰にも見せたくない、でも消したくない大切な瞬間を、あなたしか開けられない金庫にそっとしまっておけます。",
         "",
