@@ -1,5 +1,5 @@
 {
-  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'. 2026-12-08: ko/ja store names changed to native-language names (owner picked ko option 1); fallbacks: ko '나만의 사진 보관함: 비밀앨범 금고', ja '自分だけの写真保管庫：鍵付きアルバム'.",
+  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'. 2026-12-08: ko/ja store names changed to native-language names (owner picked ko option 1); fallbacks: ko '나만의 사진 보관함: 비밀앨범 금고', ja '自分だけの写真保管庫：鍵付きアルバム'. 2026-12-10: ko/ja names reordered so the most searched term leads (KR top apps lead with 비밀앨범, JP leader is 鍵付きアルバム with 229k ratings); owner's 'my own storage' wording kept after the colon.",
   "copyright": "2026 JellyDock",
   "categories": [
     "UTILITIES",
@@ -93,7 +93,7 @@
       ]
     },
     "ko": {
-      "title": "나만의 사진·동영상 보관함: 비밀앨범 금고",
+      "title": "비밀앨범 금고: 나만의 사진·동영상 보관함",
       "subtitle": "사진숨기기·잠금 비밀 갤러리·보안폴더",
       "keywords": [
         "private",
@@ -185,7 +185,7 @@
       ]
     },
     "ja": {
-      "title": "自分だけの写真・動画保管庫：鍵付きアルバム",
+      "title": "鍵付きアルバム：自分だけの写真・動画保管庫",
       "subtitle": "写真を隠す秘密の写真保存・金庫",
       "keywords": [
         "private",
