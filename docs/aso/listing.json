@@ -1,5 +1,5 @@
 {
-  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'. 2026-12-07: added zh-Hant, fr-FR, it, ar-SA, nl-NL (app UI is English for these; descriptions say so) and the album line for zh-Hans, de-DE, pt-BR, es-MX, tr (store video thread).",
+  "_note": "Single source for App Store text. Edit here, then run: python3 docs/aso/build.py (checks Apple's limits and writes store.config.json + listing.md). Lines marked [2STEP] describe the two-step unlock (PR #14); build.py drops them when TWO_STEP is false. 2026-11-27: en/ko/ja/es-MX names, subtitles and keywords updated for 1.1.5 (ASO thread); live store names since 1.1.3 use 'Private Vault'. 2026-12-07: added zh-Hant, fr-FR, it, ar-SA, nl-NL (app UI is English for these; descriptions say so) and the album line for zh-Hans, de-DE, pt-BR, es-MX, tr (store video thread). 2026-12-10: zh-Hans, zh-Hant, de-DE, fr-FR, pt-BR, es-MX, it, ar-SA, nl-NL, tr names/subtitles/keywords switched to each store's most common native wording (owner: no 'Private Vault' needed; research in docs/aso/names-2026-12-10.md).",
   "copyright": "2026 JellyDock",
   "categories": [
     "UTILITIES",
@@ -279,12 +279,11 @@
       ]
     },
     "zh-Hans": {
-      "title": "Private Vault: 私密相册",
-      "subtitle": "隐藏照片视频，加密锁定，无需账户",
+      "title": "私密相册：加密隐藏照片视频",
+      "subtitle": "相册锁·照片保险箱·无需账号",
       "keywords": [
         "隐私",
-        "保险箱",
-        "相册锁",
+        "保险柜",
         "加锁",
         "私密空间",
         "密码",
@@ -297,13 +296,14 @@
         "保护",
         "秘密",
         "图库",
-        "加密相册",
         "隐私相册",
         "私人",
         "应用锁",
-        "保险柜",
         "密码锁",
-        "pin"
+        "伪装",
+        "pin",
+        "private",
+        "vault"
       ],
       "promoText": "把照片和视频藏进 iPhone、iPad 本机加密的保险箱。无账户、无云端、无广告。免费存 100 项，一次付费终身无限。",
       "description": [
@@ -545,11 +545,9 @@
       ]
     },
     "pt-BR": {
-      "title": "Private Vault: Cofre",
-      "subtitle": "Esconda fotos e vídeos",
+      "title": "Pasta Secreta: Esconder Fotos",
+      "subtitle": "Cofre de fotos e vídeos",
       "keywords": [
-        "secreto",
-        "álbum",
         "oculto",
         "privado",
         "galeria",
@@ -560,7 +558,9 @@
         "guardar",
         "proteger",
         "bloqueio",
-        "pin"
+        "ocultar",
+        "pin",
+        "vault"
       ],
       "promoText": "Esconda fotos e vídeos num cofre criptografado no seu iPhone ou iPad. Sem conta, sem nuvem, sem anúncios. 100 itens grátis, ilimitado com um único pagamento vitalício.",
       "description": [
@@ -714,10 +714,10 @@
       ]
     },
     "es-MX": {
-      "title": "Private Vault: Fotos Secretas",
-      "subtitle": "Esconde videos: álbum con PIN",
+      "title": "Ocultar fotos y videos: Bóveda",
+      "subtitle": "Álbum secreto con PIN",
       "keywords": [
-        "bóveda",
+        "carpeta",
         "oculto",
         "privado",
         "galería",
@@ -725,10 +725,9 @@
         "cifrado",
         "candado",
         "contraseña",
-        "ocultar",
-        "guardar",
+        "esconder",
         "proteger",
-        "imágenes"
+        "secretas"
       ],
       "promoText": "Oculta fotos y videos en una bóveda cifrada en tu iPhone o iPad. Sin cuenta, sin nube, sin anuncios. 100 elementos gratis, ilimitado con un solo pago de por vida.",
       "description": [
@@ -799,22 +798,22 @@
       ]
     },
     "de-DE": {
-      "title": "Private Vault: Tresor",
-      "subtitle": "Fotos und Videos verstecken",
+      "title": "Bilder verstecken: Tresor",
+      "subtitle": "Foto- & Video-Album mit PIN",
       "keywords": [
+        "fotos",
         "geheim",
-        "album",
         "privat",
         "safe",
         "versteckt",
         "sperren",
         "sicher",
         "galerie",
-        "bilder",
         "passwort",
         "schützen",
         "offline",
-        "pin"
+        "ordner",
+        "vault"
       ],
       "promoText": "Verstecke Fotos und Videos in einem verschlüsselten Tresor auf iPhone oder iPad. Kein Konto, keine Cloud, keine Werbung. 100 Dateien gratis, unbegrenzt mit einer Zahlung.",
       "description": [
@@ -885,11 +884,9 @@
       ]
     },
     "tr": {
-      "title": "Private Vault: Kasa",
-      "subtitle": "Fotoğraf ve video gizle",
+      "title": "Fotoğraf Gizle: Gizli Albüm",
+      "subtitle": "Video gizle, şifreli kasa",
       "keywords": [
-        "gizli",
-        "albüm",
         "özel",
         "şifre",
         "güvenli",
@@ -900,7 +897,9 @@
         "şifreleme",
         "kilitle",
         "gizlilik",
-        "pin"
+        "pin",
+        "photo",
+        "vault"
       ],
       "promoText": "Fotoğraf ve videolarını iPhone veya iPad'inde şifreli bir kasada gizle. Hesap yok, bulut yok, reklam yok. 100 öğe ücretsiz, tek seferlik ödemeyle ömür boyu sınırsız.",
       "description": [
@@ -971,12 +970,11 @@
       ]
     },
     "zh-Hant": {
-      "title": "Private Vault: 私密相簿",
-      "subtitle": "隱藏照片影片，加密上鎖，免帳號",
+      "title": "私密相簿：加密隱藏照片影片",
+      "subtitle": "相簿鎖・照片保險箱・免帳號",
       "keywords": [
         "隱私",
-        "保險箱",
-        "相簿鎖",
+        "保險櫃",
         "加鎖",
         "私密空間",
         "密碼",
@@ -989,12 +987,13 @@
         "保護",
         "秘密",
         "圖庫",
-        "加密相簿",
         "隱藏相簿",
         "私人",
-        "保險櫃",
         "密碼鎖",
-        "pin"
+        "相冊",
+        "pin",
+        "private",
+        "vault"
       ],
       "promoText": "把照片和影片藏進 iPhone、iPad 裡的加密保險箱。免帳號、不用雲端、沒有廣告。100 項以內免費，一次付費即可永久無限量。",
       "description": [
@@ -1065,22 +1064,21 @@
       ]
     },
     "fr-FR": {
-      "title": "Private Vault: photos secrètes",
-      "subtitle": "Masquer vidéos, album à code",
+      "title": "Cacher photos: coffre secret",
+      "subtitle": "Dossier secret, album à code",
       "keywords": [
-        "coffre",
-        "cacher",
         "caché",
         "privé",
         "galerie",
         "image",
+        "vidéos",
         "mot de passe",
         "cadenas",
         "verrou",
         "chiffré",
         "sécurité",
-        "hors ligne",
-        "pin"
+        "pin",
+        "vault"
       ],
       "promoText": "Cachez photos et vidéos dans un coffre chiffré sur votre iPhone ou iPad. Sans compte, sans cloud, sans pub. 100 éléments gratuits, illimité en un seul paiement.",
       "description": [
@@ -1151,10 +1149,9 @@
       ]
     },
     "it": {
-      "title": "Private Vault: Foto segrete",
-      "subtitle": "Nascondi video, album con PIN",
+      "title": "Foto segrete: nascondi video",
+      "subtitle": "Cassaforte, album con PIN",
       "keywords": [
-        "cassaforte",
         "nascosto",
         "privato",
         "galleria",
@@ -1164,7 +1161,8 @@
         "blocco",
         "sicuro",
         "cifrato",
-        "offline"
+        "cartella",
+        "vault"
       ],
       "promoText": "Nascondi foto e video in una cassaforte crittografata su iPhone o iPad. Senza account, cloud o pubblicità. 100 elementi gratis, illimitati con un solo pagamento.",
       "description": [
@@ -1235,21 +1233,24 @@
       ]
     },
     "ar-SA": {
-      "title": "Private Vault: صور سرية",
-      "subtitle": "إخفاء الصور والفيديو بقفل PIN",
+      "title": "خزنة الصور: إخفاء الفيديو",
+      "subtitle": "قفل الصور، ألبوم سري برمز PIN",
       "keywords": [
-        "خزنة",
         "مخفي",
         "خاص",
-        "ألبوم",
         "معرض",
         "كلمة السر",
-        "قفل",
         "حماية",
         "آمن",
         "تشفير",
         "خصوصية",
-        "بدون إنترنت"
+        "بدون إنترنت",
+        "اخفاء",
+        "vault",
+        "hide",
+        "photo",
+        "lock",
+        "secret"
       ],
       "promoText": "أخفِ صورك وفيديوهاتك في خزنة مشفّرة على iPhone أو iPad. بلا حساب، بلا سحابة، بلا إعلانات. 100 عنصر مجانًا، وغير محدود بدفعة واحدة.",
       "description": [
@@ -1320,10 +1321,9 @@
       ]
     },
     "nl-NL": {
-      "title": "Private Vault: Geheime foto's",
-      "subtitle": "Verberg video's, album met pin",
+      "title": "Foto's verbergen: Fotokluis",
+      "subtitle": "Geheim album met pincode",
       "keywords": [
-        "kluis",
         "verborgen",
         "privé",
         "galerij",
@@ -1333,7 +1333,8 @@
         "vergrendelen",
         "veilig",
         "versleuteld",
-        "offline"
+        "kluis",
+        "vault"
       ],
       "promoText": "Verberg foto's en video's in een versleutelde kluis op je iPhone of iPad. Geen account, geen cloud, geen advertenties. 100 items gratis, onbeperkt met één betaling.",
       "description": [

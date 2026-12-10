@@ -167,9 +167,9 @@ Private Vaultは、選んだ写真と動画をiPhone・iPadの中の暗号化さ
 
 ## zh-Hans
 
-**Name**: `Private Vault: 私密相册`  
-**Subtitle**: `隐藏照片视频，加密锁定，无需账户`  
-**Keywords**: `隐私,保险箱,相册锁,加锁,私密空间,密码,照片锁,视频锁,保密,离线,安全,图片,保护,秘密,图库,加密相册,隐私相册,私人,应用锁,保险柜,密码锁,pin`
+**Name**: `私密相册：加密隐藏照片视频`  
+**Subtitle**: `相册锁·照片保险箱·无需账号`  
+**Keywords**: `隐私,保险柜,加锁,私密空间,密码,照片锁,视频锁,保密,离线,安全,图片,保护,秘密,图库,隐私相册,私人,应用锁,密码锁,伪装,pin,private,vault`
 
 **Promotional Text**:
 ```
@@ -324,9 +324,9 @@ BACA SEBELUM MULAI
 
 ## pt-BR
 
-**Name**: `Private Vault: Cofre`  
-**Subtitle**: `Esconda fotos e vídeos`  
-**Keywords**: `secreto,álbum,oculto,privado,galeria,seguro,trancar,senha,cadeado,guardar,proteger,bloqueio,pin`
+**Name**: `Pasta Secreta: Esconder Fotos`  
+**Subtitle**: `Cofre de fotos e vídeos`  
+**Keywords**: `oculto,privado,galeria,seguro,trancar,senha,cadeado,guardar,proteger,bloqueio,ocultar,pin,vault`
 
 **Promotional Text**:
 ```
@@ -429,9 +429,9 @@ Private Vault хранит выбранные вами фото и видео в
 
 ## es-MX
 
-**Name**: `Private Vault: Fotos Secretas`  
-**Subtitle**: `Esconde videos: álbum con PIN`  
-**Keywords**: `bóveda,oculto,privado,galería,seguro,cifrado,candado,contraseña,ocultar,guardar,proteger,imágenes`
+**Name**: `Ocultar fotos y videos: Bóveda`  
+**Subtitle**: `Álbum secreto con PIN`  
+**Keywords**: `carpeta,oculto,privado,galería,seguro,cifrado,candado,contraseña,esconder,proteger,secretas`
 
 **Promotional Text**:
 ```
@@ -482,9 +482,9 @@ LEE ANTES DE EMPEZAR
 
 ## de-DE
 
-**Name**: `Private Vault: Tresor`  
-**Subtitle**: `Fotos und Videos verstecken`  
-**Keywords**: `geheim,album,privat,safe,versteckt,sperren,sicher,galerie,bilder,passwort,schützen,offline,pin`
+**Name**: `Bilder verstecken: Tresor`  
+**Subtitle**: `Foto- & Video-Album mit PIN`  
+**Keywords**: `fotos,geheim,privat,safe,versteckt,sperren,sicher,galerie,passwort,schützen,offline,ordner,vault`
 
 **Promotional Text**:
 ```
@@ -535,9 +535,9 @@ BITTE VOR DEM START LESEN
 
 ## tr
 
-**Name**: `Private Vault: Kasa`  
-**Subtitle**: `Fotoğraf ve video gizle`  
-**Keywords**: `gizli,albüm,özel,şifre,güvenli,galeri,resim,saklama,koruma,şifreleme,kilitle,gizlilik,pin`
+**Name**: `Fotoğraf Gizle: Gizli Albüm`  
+**Subtitle**: `Video gizle, şifreli kasa`  
+**Keywords**: `özel,şifre,güvenli,galeri,resim,saklama,koruma,şifreleme,kilitle,gizlilik,pin,photo,vault`
 
 **Promotional Text**:
 ```
@@ -588,9 +588,9 @@ BAŞLAMADAN ÖNCE OKU
 
 ## zh-Hant
 
-**Name**: `Private Vault: 私密相簿`  
-**Subtitle**: `隱藏照片影片，加密上鎖，免帳號`  
-**Keywords**: `隱私,保險箱,相簿鎖,加鎖,私密空間,密碼,照片鎖,影片鎖,保密,離線,安全,圖片,保護,秘密,圖庫,加密相簿,隱藏相簿,私人,保險櫃,密碼鎖,pin`
+**Name**: `私密相簿：加密隱藏照片影片`  
+**Subtitle**: `相簿鎖・照片保險箱・免帳號`  
+**Keywords**: `隱私,保險櫃,加鎖,私密空間,密碼,照片鎖,影片鎖,保密,離線,安全,圖片,保護,秘密,圖庫,隱藏相簿,私人,密碼鎖,相冊,pin,private,vault`
 
 **Promotional Text**:
 ```
@@ -641,9 +641,9 @@ Private Vault 將你選擇的照片和影片保存在 iPhone 或 iPad 上的加�
 
 ## fr-FR
 
-**Name**: `Private Vault: photos secrètes`  
-**Subtitle**: `Masquer vidéos, album à code`  
-**Keywords**: `coffre,cacher,caché,privé,galerie,image,mot de passe,cadenas,verrou,chiffré,sécurité,hors ligne,pin`
+**Name**: `Cacher photos: coffre secret`  
+**Subtitle**: `Dossier secret, album à code`  
+**Keywords**: `caché,privé,galerie,image,vidéos,mot de passe,cadenas,verrou,chiffré,sécurité,pin,vault`
 
 **Promotional Text**:
 ```
@@ -694,9 +694,9 @@ PRIX
 
 ## it
 
-**Name**: `Private Vault: Foto segrete`  
-**Subtitle**: `Nascondi video, album con PIN`  
-**Keywords**: `cassaforte,nascosto,privato,galleria,immagini,password,lucchetto,blocco,sicuro,cifrato,offline`
+**Name**: `Foto segrete: nascondi video`  
+**Subtitle**: `Cassaforte, album con PIN`  
+**Keywords**: `nascosto,privato,galleria,immagini,password,lucchetto,blocco,sicuro,cifrato,cartella,vault`
 
 **Promotional Text**:
 ```
@@ -747,9 +747,9 @@ DA LEGGERE PRIMA DI INIZIARE
 
 ## ar-SA
 
-**Name**: `Private Vault: صور سرية`  
-**Subtitle**: `إخفاء الصور والفيديو بقفل PIN`  
-**Keywords**: `خزنة,مخفي,خاص,ألبوم,معرض,كلمة السر,قفل,حماية,آمن,تشفير,خصوصية,بدون إنترنت`
+**Name**: `خزنة الصور: إخفاء الفيديو`  
+**Subtitle**: `قفل الصور، ألبوم سري برمز PIN`  
+**Keywords**: `مخفي,خاص,معرض,كلمة السر,حماية,آمن,تشفير,خصوصية,بدون إنترنت,اخفاء,vault,hide,photo,lock,secret`
 
 **Promotional Text**:
 ```
@@ -800,9 +800,9 @@ DA LEGGERE PRIMA DI INIZIARE
 
 ## nl-NL
 
-**Name**: `Private Vault: Geheime foto's`  
-**Subtitle**: `Verberg video's, album met pin`  
-**Keywords**: `kluis,verborgen,privé,galerij,afbeeldingen,wachtwoord,slot,vergrendelen,veilig,versleuteld,offline`
+**Name**: `Foto's verbergen: Fotokluis`  
+**Subtitle**: `Geheim album met pincode`  
+**Keywords**: `verborgen,privé,galerij,afbeeldingen,wachtwoord,slot,vergrendelen,veilig,versleuteld,kluis,vault`
 
 **Promotional Text**:
 ```
