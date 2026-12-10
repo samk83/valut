@@ -1,6 +1,6 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Private Vision Vault",
+    "CFBundleDisplayName": "나만의 보관함",
     "NSCameraUsageDescription": "Private Vision Vault는 암호화된 보관함에 바로 저장되는 사진과 비디오를 촬영하기 위해 카메라를 사용합니다.",
     "NSMicrophoneUsageDescription": "Private Vision Vault는 보관함 카메라로 촬영하는 비디오의 소리를 녹음하기 위해 마이크를 사용합니다.",
     "NSPhotoLibraryUsageDescription": "Private Vision Vault에서 암호화된 보관함에 복사할 사진과 비디오를 선택할 수 있습니다. 원본은 사진 보관함에 그대로 남습니다.",
