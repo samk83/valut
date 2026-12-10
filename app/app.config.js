@@ -47,8 +47,8 @@ module.exports = ({ config, projectRoot }) => {
       ...config.android,
       package: 'com.jellydock.privatevault.dev',
     },
-    // Each language file sets the home-screen name to "Private Vision Vault"; the dev app
-    // keeps the translated permission texts but always shows "PVV Dev" under its icon.
+    // Each language file sets the home-screen name ("Private Vision Vault", or a native name for
+    // ko/ja); the dev app keeps the translated permission texts but always shows "PVV Dev".
     locales: Object.fromEntries(
       Object.entries(config.locales ?? {}).map(([lang, file]) => {
         const locale = typeof file === 'string' ? JSON.parse(fs.readFileSync(path.join(projectRoot, file), 'utf8')) : file;
