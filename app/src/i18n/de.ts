@@ -153,7 +153,7 @@ const de: Pack = {
   // Camera
   'camera.accessTitle': 'Kamerazugriff',
   'camera.accessBody': 'Die Tresorkamera speichert direkt in den Tresor, niemals in die Galerie.',
-  'camera.allow': 'Kamera erlauben',
+  'camera.allow': 'Weiter',
   'camera.savedLater': 'Für später gespeichert',
   'camera.savedLaterSpace': 'Diese Aufnahme konnte gerade nicht verschlüsselt werden (zum Beispiel, weil der Speicher fast voll ist). Sie wird sicher aufbewahrt und nach dem nächsten Entsperren zum Tresor hinzugefügt.',
   'camera.savedLaterBody': 'Diese Aufnahme wird nach dem nächsten Entsperren zum Tresor hinzugefügt.',
@@ -359,7 +359,7 @@ const de: Pack = {
   'transfer.codeA11y': 'Übertragungscode',
   'transfer.cameraTitle': 'Kamerazugriff',
   'transfer.cameraBody': 'Die Kamera wird nur verwendet, um den Code auf deinem neuen Telefon zu lesen. Es wird kein Foto aufgenommen.',
-  'transfer.allowCamera': 'Kamera erlauben',
+  'transfer.allowCamera': 'Weiter',
   'transfer.scanNew': 'Scanne den Code auf deinem neuen Telefon',
   'transfer.stop': 'Stoppen',
   'transfer.sending': 'Wird gesendet',

@@ -142,7 +142,7 @@ const zh: Pack = {
 
   'camera.accessTitle': '相机访问权限',
   'camera.accessBody': '保险库相机直接保存到保险库，绝不会保存到相册。',
-  'camera.allow': '允许使用相机',
+  'camera.allow': '继续',
   'camera.savedLater': '已保存，稍后添加',
   'camera.savedLaterSpace': '此次拍摄暂时无法加密（例如手机存储空间不足）。它已被妥善保存，将在你下次解锁后添加到保险库。',
   'camera.savedLaterBody': '此次拍摄将在你下次解锁后添加到保险库。',
@@ -344,7 +344,7 @@ const zh: Pack = {
   'transfer.codeA11y': '迁移二维码',
   'transfer.cameraTitle': '相机访问权限',
   'transfer.cameraBody': '相机仅用于读取新手机上的二维码，不会拍摄任何照片。',
-  'transfer.allowCamera': '允许使用相机',
+  'transfer.allowCamera': '继续',
   'transfer.scanNew': '扫描新手机上的二维码',
   'transfer.stop': '停止',
   'transfer.sending': '正在发送',

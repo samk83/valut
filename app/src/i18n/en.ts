@@ -156,7 +156,7 @@ const en = {
   // Camera
   'camera.accessTitle': 'Camera access',
   'camera.accessBody': 'The vault camera saves directly into the vault, never to the gallery.',
-  'camera.allow': 'Allow camera',
+  'camera.allow': 'Continue',
   'camera.savedLater': 'Saved for later',
   'camera.savedLaterSpace': 'This capture could not be encrypted right now (for example, the phone is low on space). It is kept safely and will be added to the vault after your next unlock.',
   'camera.savedLaterBody': 'This capture will be added to the vault after your next unlock.',
@@ -368,7 +368,7 @@ const en = {
   'transfer.codeA11y': 'Transfer code',
   'transfer.cameraTitle': 'Camera access',
   'transfer.cameraBody': 'The camera is used only to read the code on your new phone. No picture is taken.',
-  'transfer.allowCamera': 'Allow camera',
+  'transfer.allowCamera': 'Continue',
   'transfer.scanNew': 'Scan the code on your new phone',
   'transfer.stop': 'Stop',
   'transfer.sending': 'Sending',

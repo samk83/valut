@@ -152,7 +152,7 @@ const tr: Pack = {
   // Camera
   'camera.accessTitle': 'Kamera erişimi',
   'camera.accessBody': 'Kasa kamerası doğrudan kasaya kaydeder, asla galeriye kaydetmez.',
-  'camera.allow': 'Kameraya izin ver',
+  'camera.allow': 'Devam',
   'camera.savedLater': 'Sonrası için saklandı',
   'camera.savedLaterSpace': 'Bu çekim şu anda şifrelenemedi (örneğin telefonda yer az). Güvenle saklanıyor ve bir sonraki kilit açışından sonra kasaya eklenecek.',
   'camera.savedLaterBody': 'Bu çekim, bir sonraki kilit açışından sonra kasaya eklenecek.',
@@ -357,7 +357,7 @@ const tr: Pack = {
   'transfer.codeA11y': 'Aktarım kodu',
   'transfer.cameraTitle': 'Kamera erişimi',
   'transfer.cameraBody': 'Kamera yalnızca yeni telefonundaki kodu okumak için kullanılır. Fotoğraf çekilmez.',
-  'transfer.allowCamera': 'Kameraya izin ver',
+  'transfer.allowCamera': 'Devam',
   'transfer.scanNew': 'Yeni telefonundaki kodu tara',
   'transfer.stop': 'Durdur',
   'transfer.sending': 'Gönderiliyor',

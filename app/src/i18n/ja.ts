@@ -142,7 +142,7 @@ const ja: Pack = {
 
   'camera.accessTitle': 'カメラへのアクセス',
   'camera.accessBody': '保管庫カメラは保管庫に直接保存し、ギャラリーには決して保存しません。',
-  'camera.allow': 'カメラを許可',
+  'camera.allow': '続ける',
   'camera.savedLater': '後で追加するため保存済み',
   'camera.savedLaterSpace': 'この撮影データは今は暗号化できませんでした（例：スマートフォンの空き容量不足）。安全に保持され、次回のロック解除後に保管庫に追加されます。',
   'camera.savedLaterBody': 'この撮影データは次回のロック解除後に保管庫に追加されます。',
@@ -342,7 +342,7 @@ const ja: Pack = {
   'transfer.codeA11y': '移行コード',
   'transfer.cameraTitle': 'カメラへのアクセス',
   'transfer.cameraBody': 'カメラは新しいスマートフォンのコードを読み取るためだけに使用されます。写真は撮影されません。',
-  'transfer.allowCamera': 'カメラを許可',
+  'transfer.allowCamera': '続ける',
   'transfer.scanNew': '新しいスマートフォンのコードをスキャンしてください',
   'transfer.stop': '停止',
   'transfer.sending': '送信中',

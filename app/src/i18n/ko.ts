@@ -142,7 +142,7 @@ const ko: Pack = {
 
   'camera.accessTitle': '카메라 접근',
   'camera.accessBody': '보관함 카메라는 갤러리가 아닌 보관함에 직접 저장합니다.',
-  'camera.allow': '카메라 허용',
+  'camera.allow': '계속',
   'camera.savedLater': '나중을 위해 저장됨',
   'camera.savedLaterSpace': '이 촬영본은 지금 암호화할 수 없습니다(예: 휴대폰 저장 공간 부족). 안전하게 보관되며 다음 잠금 해제 후 보관함에 추가됩니다.',
   'camera.savedLaterBody': '이 촬영본은 다음 잠금 해제 후 보관함에 추가됩니다.',
@@ -342,7 +342,7 @@ const ko: Pack = {
   'transfer.codeA11y': '전송 코드',
   'transfer.cameraTitle': '카메라 접근',
   'transfer.cameraBody': '카메라는 새 휴대폰의 코드를 읽는 데에만 사용됩니다. 사진은 촬영되지 않습니다.',
-  'transfer.allowCamera': '카메라 허용',
+  'transfer.allowCamera': '계속',
   'transfer.scanNew': '새 휴대폰의 코드를 스캔하십시오',
   'transfer.stop': '중지',
   'transfer.sending': '보내는 중',

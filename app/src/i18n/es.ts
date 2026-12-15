@@ -152,7 +152,7 @@ const es: Pack = {
   // Camera
   'camera.accessTitle': 'Acceso a la cámara',
   'camera.accessBody': 'La cámara de la bóveda guarda directamente en la bóveda, nunca en la galería.',
-  'camera.allow': 'Permitir cámara',
+  'camera.allow': 'Continuar',
   'camera.savedLater': 'Guardado para después',
   'camera.savedLaterSpace': 'Esta captura no se pudo cifrar en este momento (por ejemplo, el teléfono tiene poco espacio). Se conserva de forma segura y se agregará a la bóveda después de tu próximo desbloqueo.',
   'camera.savedLaterBody': 'Esta captura se agregará a la bóveda después de tu próximo desbloqueo.',
@@ -357,7 +357,7 @@ const es: Pack = {
   'transfer.codeA11y': 'Código de transferencia',
   'transfer.cameraTitle': 'Acceso a la cámara',
   'transfer.cameraBody': 'La cámara solo se usa para leer el código de tu teléfono nuevo. No se toma ninguna foto.',
-  'transfer.allowCamera': 'Permitir cámara',
+  'transfer.allowCamera': 'Continuar',
   'transfer.scanNew': 'Escanea el código de tu teléfono nuevo',
   'transfer.stop': 'Detener',
   'transfer.sending': 'Enviando',
