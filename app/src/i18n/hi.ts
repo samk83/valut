@@ -142,7 +142,7 @@ const hi: Pack = {
 
   'camera.accessTitle': 'कैमरा एक्सेस',
   'camera.accessBody': 'वॉल्ट कैमरा सीधे वॉल्ट में सेव करता है, गैलरी में कभी नहीं।',
-  'camera.allow': 'कैमरा की अनुमति दें',
+  'camera.allow': 'जारी रखें',
   'camera.savedLater': 'बाद के लिए सेव किया गया',
   'camera.savedLaterSpace': 'यह कैप्चर अभी एन्क्रिप्ट नहीं हो सका (उदाहरण के लिए, फ़ोन में जगह कम है)। इसे सुरक्षित रखा गया है और आपके अगले अनलॉक के बाद वॉल्ट में जोड़ दिया जाएगा।',
   'camera.savedLaterBody': 'यह कैप्चर आपके अगले अनलॉक के बाद वॉल्ट में जोड़ दिया जाएगा।',
@@ -345,7 +345,7 @@ const hi: Pack = {
   'transfer.codeA11y': 'ट्रांसफ़र कोड',
   'transfer.cameraTitle': 'कैमरा एक्सेस',
   'transfer.cameraBody': 'कैमरे का इस्तेमाल सिर्फ़ आपके नए फ़ोन पर दिख रहा कोड पढ़ने के लिए होता है। कोई फ़ोटो नहीं ली जाती।',
-  'transfer.allowCamera': 'कैमरा की अनुमति दें',
+  'transfer.allowCamera': 'जारी रखें',
   'transfer.scanNew': 'अपने नए फ़ोन पर दिख रहा कोड स्कैन करें',
   'transfer.stop': 'रोकें',
   'transfer.sending': 'भेजा जा रहा है',

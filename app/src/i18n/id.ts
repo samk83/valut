@@ -152,7 +152,7 @@ const id: Pack = {
   // Camera
   'camera.accessTitle': 'Akses kamera',
   'camera.accessBody': 'Kamera brankas menyimpan langsung ke brankas, tidak pernah ke galeri.',
-  'camera.allow': 'Izinkan kamera',
+  'camera.allow': 'Lanjutkan',
   'camera.savedLater': 'Disimpan untuk nanti',
   'camera.savedLaterSpace': 'Tangkapan ini tidak dapat dienkripsi sekarang (misalnya, ruang penyimpanan ponsel hampir penuh). Tangkapan disimpan dengan aman dan akan ditambahkan ke brankas setelah Anda membuka kunci berikutnya.',
   'camera.savedLaterBody': 'Tangkapan ini akan ditambahkan ke brankas setelah Anda membuka kunci berikutnya.',
@@ -358,7 +358,7 @@ const id: Pack = {
   'transfer.codeA11y': 'Kode transfer',
   'transfer.cameraTitle': 'Akses kamera',
   'transfer.cameraBody': 'Kamera hanya digunakan untuk membaca kode di ponsel baru Anda. Tidak ada foto yang diambil.',
-  'transfer.allowCamera': 'Izinkan kamera',
+  'transfer.allowCamera': 'Lanjutkan',
   'transfer.scanNew': 'Pindai kode di ponsel baru Anda',
   'transfer.stop': 'Hentikan',
   'transfer.sending': 'Mengirim',

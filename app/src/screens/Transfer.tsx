@@ -3,7 +3,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useKeepAwake } from 'expo-keep-awake';
 import qrcode from 'qrcode-generator';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Linking, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import VaultCore, { TransferEvent } from '../../modules/vault-core';
 import { FREE_LIMIT, usePremium } from '../premium';
@@ -276,11 +276,12 @@ function Scan({ onScanned, onCancel, suspendAutoLock }: { onScanned: (data: stri
         <Title>{t('transfer.cameraTitle')}</Title>
         <Body style={{ color: C.muted, marginBottom: 24 }}>{t('transfer.cameraBody')}</Body>
         <Button
-          label={t('transfer.allowCamera')}
+          label={perm.canAskAgain ? t('transfer.allowCamera') : t('camera.openSettings')}
           onPress={async () => {
             suspendAutoLock(true);
             try {
-              await request();
+              if (perm.canAskAgain) await request();
+              else await Linking.openSettings();
             } finally {
               suspendAutoLock(false);
             }

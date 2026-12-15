@@ -152,7 +152,7 @@ const pt: Pack = {
   // Camera
   'camera.accessTitle': 'Acesso à câmera',
   'camera.accessBody': 'A câmera do cofre salva direto no cofre, nunca na galeria.',
-  'camera.allow': 'Permitir câmera',
+  'camera.allow': 'Continuar',
   'camera.savedLater': 'Salvo para depois',
   'camera.savedLaterSpace': 'Não foi possível criptografar esta captura agora (por exemplo, o celular está com pouco espaço). Ela fica guardada com segurança e será adicionada ao cofre depois do próximo desbloqueio.',
   'camera.savedLaterBody': 'Esta captura será adicionada ao cofre depois do próximo desbloqueio.',
@@ -359,7 +359,7 @@ const pt: Pack = {
   'transfer.codeA11y': 'Código de transferência',
   'transfer.cameraTitle': 'Acesso à câmera',
   'transfer.cameraBody': 'A câmera é usada só para ler o código no seu celular novo. Nenhuma foto é tirada.',
-  'transfer.allowCamera': 'Permitir câmera',
+  'transfer.allowCamera': 'Continuar',
   'transfer.scanNew': 'Escaneie o código no seu celular novo',
   'transfer.stop': 'Parar',
   'transfer.sending': 'Enviando',

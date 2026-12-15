@@ -93,7 +93,11 @@ export function VaultCamera({
       <View style={[s.screen, { justifyContent: 'center' }]}>
         <Title>{t('camera.accessTitle')}</Title>
         <Body style={{ color: C.muted, marginBottom: 24 }}>{t('camera.accessBody')}</Body>
-        <Button label={t('camera.allow')} onPress={() => ask(requestCam)} />
+        {cam.canAskAgain ? (
+          <Button label={t('camera.allow')} onPress={() => ask(requestCam)} />
+        ) : (
+          <Button label={t('camera.openSettings')} onPress={() => ask(() => Linking.openSettings())} />
+        )}
         <View style={{ height: 12 }} />
         <Button label={t('common.back')} kind="ghost" onPress={() => onClose(false)} />
       </View>
