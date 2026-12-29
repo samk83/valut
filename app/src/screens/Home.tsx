@@ -533,7 +533,7 @@ export function Home({
           </View>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 22, paddingTop: 24, paddingBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingHorizontal: 22, paddingTop: 24, paddingBottom: 12 }}>
               <Text style={{ flex: 1, fontFamily: F.title, fontSize: 18, color: C.muted }} accessibilityRole="header">
                 {t('home.recent')}
               </Text>
