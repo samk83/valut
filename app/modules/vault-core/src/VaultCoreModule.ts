@@ -29,7 +29,10 @@ export type VaultItem = {
   id: string;
   kind: ItemKind;
   mimeType: string;
+  /** When it was taken (or imported, if the file does not say). */
   createdAt: number;
+  /** When it was added to this vault, 0 if unknown. */
+  addedAt: number;
   size: number;
 };
 
@@ -85,6 +88,10 @@ declare class VaultCoreModule extends NativeModule<Events> {
   checkPin(pin: string): PinCheck;
   create(pin: string): Promise<PinResult>;
   unlock(pin: string): Promise<PinResult>;
+  /** Checks the PIN again; the vault stays open. Wrong ones count like at the unlock screen. */
+  verifyPin(pin: string): Promise<PinResult>;
+  /** Seals the same master key under a new PIN. On failure the old PIN still works. */
+  changePin(current: string, next: string): Promise<PinResult>;
   lock(): void;
   list(): Promise<VaultItem[]>;
   thumbnail(id: string): Promise<string | null>;
@@ -150,6 +157,8 @@ const Vault = native
       checkPin: (pin: string) => native.checkPin(pin),
       create: (pin: string) => native.create(pin),
       unlock: (pin: string) => native.unlock(pin),
+      verifyPin: (pin: string) => native.verifyPin(pin),
+      changePin: (current: string, next: string) => native.changePin(current, next),
       lock: () => native.lock(),
       list: () => native.list(),
       importUri: (uri: string, kind: ItemKind, mimeType: string, deleteSourceFile: boolean) =>

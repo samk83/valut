@@ -14,12 +14,18 @@ private func bytes(_ hexString: String) -> [UInt8] {
 final class FakeHardwareKey: HardwareKey {
   var key: [UInt8]?
   var failNextMix = false
+  /// Fails the mix after this many more good ones.
+  var failMixAfter: Int?
   func exists() -> Bool { key != nil }
   func create() throws { key = Primitives.randomBytes(32) }
   func mix(_ data: [UInt8]) throws -> [UInt8] {
     if failNextMix {
       failNextMix = false
       throw VaultError.io("chip error")
+    }
+    if let n = failMixAfter {
+      failMixAfter = n == 0 ? nil : n - 1
+      if n == 0 { throw VaultError.io("chip error") }
     }
     guard let k = key else { throw VaultError.keysUnavailable }
     return Primitives.hmacSha256(key: k, data: data)
@@ -407,6 +413,137 @@ final class VaultTests: XCTestCase {
     XCTAssertThrowsError(try v.unlock(pin: pin))
     try v.unlock(pin: Array("97531".utf8))
     XCTAssertEqual(try v.list().map(\.id), [r.item.id])
+  }
+
+  func testVerifyPinCountsLikeUnlockAndLeavesTheVaultOpen() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    try v.verifyPin(pin)
+    XCTAssertTrue(v.isUnlocked)
+    XCTAssertThrowsError(try v.verifyPin(Array("8025".utf8)))
+    XCTAssertTrue(v.isUnlocked)
+    XCTAssertEqual(v.remainingAttempts(), 2)
+    v.lock()
+    try v.verifyPin(pin)
+    XCTAssertFalse(v.isUnlocked)
+  }
+
+  func testFailedPinChangeKeepsTheOldPin() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let key = root.appendingPathComponent("vault.key")
+    let before = try SecureFiles.readBytes(key)
+    // The phone's key chip fails while the new envelope is being made: nothing is replaced.
+    XCTAssertThrowsError(try v.changePin(current: pin, new: Array("1234".utf8)))
+    chip.failMixAfter = 1
+    XCTAssertThrowsError(try v.changePin(current: pin, new: Array("97531".utf8)))
+    XCTAssertEqual(try SecureFiles.readBytes(key), before)
+    XCTAssertEqual(try SecureFiles.readBytes(root.appendingPathComponent("vault.key.bak")), before)
+    try v.unlock(pin: pin)
+  }
+
+  func testPinChangeStoppedBetweenTheTwoWritesOpensWithEither() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let r = try importBytes(v, [4, 4])
+    let key = root.appendingPathComponent("vault.key")
+    let old = try SecureFiles.readBytes(key)
+    try v.changePin(current: pin, new: Array("97531".utf8))
+    try SecureFiles.writeAtomic(key, old) // as if the app died before the second write
+    try v.unlock(pin: Array("97531".utf8))
+    XCTAssertEqual(try v.list().map(\.id), [r.item.id])
+    XCTAssertThrowsError(try v.unlock(pin: pin))
+  }
+
+  func testStreamReadsAnyRange() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    for size in [1, 1023, 1024, 1025, 5000, 4096] {
+      let data = Primitives.randomBytes(size)
+      let id = try importBytes(v, data, kind: .VIDEO).item.id
+      let s = try v.openStream(id: id)
+      XCTAssertEqual(s.length, Int64(size))
+      for start in Set([0, size / 2, size - 1, min(1023, size - 1), min(1024, size - 1)]) {
+        var got: [UInt8] = []
+        while true {
+          let part = try s.read(at: Int64(start + got.count), max: 700)
+          if part.isEmpty { break }
+          got += part
+        }
+        XCTAssertEqual(got, Array(data[start...]))
+      }
+      XCTAssertEqual(try s.read(at: Int64(size), max: 10), [])
+    }
+  }
+
+  func testStreamStopsOnLockCloseAndNextVideo() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let id = try importBytes(v, Primitives.randomBytes(3000), kind: .VIDEO).item.id
+    let first = try v.openStream(id: id)
+    let second = try v.openStream(id: id)
+    XCTAssertFalse(first.isOpen)
+    _ = try second.read(at: 0, max: 10)
+    v.lock()
+    XCTAssertThrowsError(try second.read(at: 0, max: 10))
+    XCTAssertThrowsError(try v.openStream(id: id))
+    try v.unlock(pin: pin)
+    let third = try v.openStream(id: id)
+    v.closeStream()
+    XCTAssertThrowsError(try third.read(at: 0, max: 10))
+  }
+
+  func testStreamRefusesChangedOrCutFile() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let id = try importBytes(v, Primitives.randomBytes(5000), kind: .VIDEO).item.id
+    let file = root.appendingPathComponent("items/\(id)/data")
+    let good = try SecureFiles.readBytes(file)
+    var bad = good
+    bad[16 + 1040 + 5] ^= 1 // second piece
+    try SecureFiles.writeAtomic(file, bad)
+    var s = try v.openStream(id: id)
+    XCTAssertEqual(try s.read(at: 0, max: 4).count, 4)
+    XCTAssertThrowsError(try s.read(at: 1024, max: 4))
+    try SecureFiles.writeAtomic(file, Array(good[0..<(16 + 1040 * 2)]))
+    s = try v.openStream(id: id)
+    XCTAssertThrowsError(try s.read(at: 1024, max: 4))
+  }
+
+  func testStreamKnowsQuickTime() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    for (brand, quickTime) in [("qt  ", true), ("isom", false), ("mp42", false)] {
+      let data: [UInt8] = [0, 0, 0, 20] + Array(("ftyp" + brand).utf8) + [0, 0, 0, 0]
+      let s = try v.openStream(id: try importBytes(v, data, kind: .VIDEO).item.id)
+      XCTAssertEqual(try s.isQuickTime(), quickTime)
+    }
+  }
+
+  func testCaptureDate() {
+    let now: Int64 = 1_798_000_000_000
+    let utc = TimeZone(secondsFromGMT: 0)!
+    XCTAssertEqual(CaptureDate.fromExif("2024:05:01 12:34:56", offset: nil, nowMs: now, zone: utc), 1_714_566_896_000)
+    XCTAssertEqual(CaptureDate.fromExif("2024:05:01 12:34:56", offset: "+09:00", nowMs: now, zone: utc), 1_714_534_496_000)
+    XCTAssertEqual(CaptureDate.fromExif("2024:05:01 12:34:56", offset: "-03:30", nowMs: now, zone: utc), 1_714_579_496_000)
+    XCTAssertEqual(CaptureDate.fromExif("2024:05:01 12:34:56", offset: "junk", nowMs: now, zone: utc), 1_714_566_896_000)
+    for bad in [nil, "", "0000:00:00 00:00:00", "    :  :     :  :  ", "2024:13:01 00:00:00", "2023:02:30 10:00:00", "1904:01:01 00:00:00", "2099:01:01 00:00:00", "2024:05:01"] {
+      XCTAssertNil(CaptureDate.fromExif(bad, offset: nil, nowMs: now, zone: utc), bad ?? "nil")
+    }
+    XCTAssertNil(CaptureDate.plausible(-2_082_844_800_000, nowMs: now))
+    XCTAssertEqual(CaptureDate.plausible(now, nowMs: now), now)
+  }
+
+  func testAddedDateIsNowForImportsAndOwnDateForReceivedItems() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let taken = Int64(1_500_000_000_000)
+    let meta = ItemMeta(kind: .PHOTO, mimeType: "image/jpeg", createdAtEpochMs: taken)
+    let mine = try v.importItem(content: MemorySource([1]), meta: meta).item.id
+    let received = try v.importItem(content: MemorySource([2]), meta: meta, receivedFrom: String(repeating: "ab", count: 16)).item.id
+    XCTAssertEqual(try v.list().map(\.meta.createdAtEpochMs), [taken, taken])
+    XCTAssertGreaterThan(v.addedAtMs(id: mine), taken)
+    XCTAssertEqual(v.addedAtMs(id: received), taken)
   }
 
   func testPendingCaptureSurvivesUntilImported() throws {

@@ -108,6 +108,13 @@ final class VaultKeyManager {
     }
   }
 
+  /// Checks [pin] without opening anything (asked again before the PIN is changed). A wrong
+  /// one counts and waits exactly like at the unlock screen.
+  func verifyPin(_ pin: [UInt8]) throws {
+    var mk = try unlock(pin: pin)
+    mk.wipe()
+  }
+
   /// Cryptographic erasure: after this no PIN can ever open the old vault.
   func destroy() throws { try exclusive { try destroyLocked() } }
 
@@ -224,9 +231,23 @@ final class VaultKeyManager {
     defer { kek.wipe() }
     let nonce = Primitives.randomBytes(12)
     let envelope = header + nonce + (try Primitives.aesGcmSeal(key: kek, nonce: nonce, plaintext: mk, aad: header))
-    // Backup first: if the app dies between the two writes, one copy always opens.
-    try SecureFiles.writeAtomic(backupFile, envelope)
-    try SecureFiles.writeAtomic(envelopeFile, envelope)
+    // The only way into every photo: prove the new envelope opens with this PIN before any
+    // file is replaced (the key is derived a second time, from the stored header).
+    var proof = try openEnvelope(pin: pin, copies: [envelope])
+    lastOpened = nil
+    defer { proof.wipe() }
+    guard Primitives.equal(proof, mk) else { throw VaultError.integrity("New envelope does not open") }
+    let previous = try? SecureFiles.readBytes(envelopeFile)
+    do {
+      // Backup first: if the app dies between the two writes, one copy always opens.
+      try SecureFiles.writeAtomic(backupFile, envelope)
+      guard try SecureFiles.readBytes(backupFile) == envelope else { throw VaultError.io("Envelope not stored") }
+      try SecureFiles.writeAtomic(envelopeFile, envelope)
+    } catch {
+      // A failed PIN change leaves only the old PIN working, not both.
+      if let previous { try? SecureFiles.writeAtomic(backupFile, previous) }
+      throw error
+    }
   }
 
   /// Tries each envelope copy; one unlock call is one attempt however many copies are tried.

@@ -362,6 +362,44 @@ class VaultKeyManagerTest {
     }
 
     @Test
+    fun `verifying the PIN counts wrong ones like an unlock`() {
+        val m = manager()
+        m.create(pin("482915"))
+        m.verifyPin(pin("482915"))
+        assertFailsWith<WrongPinException> { m.verifyPin(pin("111119")) }
+        assertEquals(2, m.remainingAttempts())
+        m.verifyPin(pin("482915"))
+        assertEquals(3, m.remainingAttempts())
+    }
+
+    @Test
+    fun `PIN change stopped between the two writes opens with either`() {
+        val m = manager()
+        val mk = m.create(pin("482915"))
+        val key = File(dir, "vault.key")
+        val old = key.readBytes()
+        m.changePin(pin("482915"), pin("73920184"))
+        key.writeBytes(old) // as if the app died before the second write
+        assertContentEquals(mk, m.unlock(pin("73920184")))
+        assertFailsWith<WrongPinException> { m.unlock(pin("482915")) }
+    }
+
+    @Test
+    fun `failed PIN change leaves only the old PIN`() {
+        val m = manager()
+        val mk = m.create(pin("482915"))
+        val key = File(dir, "vault.key")
+        val old = key.readBytes()
+        // The second write cannot replace the file: a folder with content is in its place.
+        key.delete()
+        File(key, "x").apply { parentFile.mkdirs() }.writeText("x")
+        assertFailsWith<java.io.IOException> { m.changePin(pin("482915"), pin("73920184")) }
+        key.deleteRecursively()
+        key.writeBytes(old)
+        assertContentEquals(mk, m.unlock(pin("482915")))
+    }
+
+    @Test
     fun `weak PINs are refused at creation`() {
         val m = manager()
         assertFailsWith<WeakPinException> { m.create(pin("123")) }

@@ -22,6 +22,9 @@ import { Settings } from './src/screens/Settings';
 import { Transfer } from './src/screens/Transfer';
 import { resetSearchScreen } from './src/screens/Search';
 import { PhotoViewer, VideoPlayer } from './src/screens/Viewer';
+import { clearImportNote } from './src/importNote';
+import { forgetItem, resetListMemory } from './src/listMemory';
+import { noteLocked } from './src/lockEpoch';
 import * as searchIndex from './src/searchIndex';
 import { clearThumbs } from './src/thumb';
 import { C } from './src/theme';
@@ -42,7 +45,7 @@ type Route =
   | { name: 'settings' }
   | { name: 'premium'; reason?: 'limit'; itemCount?: number; back: 'home' | 'settings' }
   | { name: 'transfer' }
-  | { name: 'view'; item: VaultItem; highlight?: string };
+  | { name: 'view'; item: VaultItem; list: VaultItem[]; highlight?: string };
 
 const UNLOCKED: Route['name'][] = ['home', 'camera', 'settings', 'premium', 'transfer', 'view', 'backup', 'restoring'];
 // Screens that use the whole width on an iPad; the rest are centred in a readable column.
@@ -63,6 +66,7 @@ export default function App() {
   const suspendTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const toLocked = useCallback(async () => {
+    noteLocked();
     // Hide decrypted content at once; status() may wait behind a long native call.
     setRoute({ name: 'loading' });
     // Forget decrypted thumbnails, search notes and the last search.
@@ -106,10 +110,23 @@ export default function App() {
     if (Platform.OS === 'ios') enableAppSwitcherProtectionAsync(1).catch(() => {});
   }, []);
 
-  // Auto-lock: drop the master key the moment the app leaves the screen (SPEC AC-07).
+  // Auto-lock: drop the master key the moment the user leaves the app (SPEC AC-07).
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') return;
+      if (state === 'active') {
+        // Back within the grace period while a picker or dialog is still open: the time away
+        // is over, so its timer must not lock the vault in the user's hands later.
+        const since = backgroundedAt.current;
+        if (suspended.current && since !== null && Date.now() - since <= SUSPEND_GRACE_MS) {
+          clearTimeout(suspendTimer.current);
+          backgroundedAt.current = null;
+        }
+        return;
+      }
+      // "inactive" is iOS showing Control Center, notifications, a call banner or the app
+      // switcher over the app: the user has not left yet. Leaving always reaches "background".
+      // The app switcher picture is blurred separately (above).
+      if (state !== 'background') return;
       if (suspended.current) {
         if (backgroundedAt.current === null) {
           backgroundedAt.current = Date.now();
@@ -158,7 +175,7 @@ export default function App() {
   // Captures that could not be saved earlier (app killed, battery died) are added now.
   const afterUnlock = () => {
     // The app was left while the PIN was being checked: it must not come back already open.
-    if (AppState.currentState !== 'active') {
+    if (AppState.currentState === 'background') {
       VaultCore.lock();
       toLocked();
       return;
@@ -213,7 +230,7 @@ export default function App() {
       // Two-step unlock: the phone's own lock first, then the app's PIN or pattern.
       screen = (
         <DeviceGate>
-          <Unlock key={route.remaining} remaining={route.remaining} lockedForMs={route.lockedForMs} onUnlocked={afterUnlock} onNoVault={toLocked} />
+          <Unlock key={route.remaining} remaining={route.remaining} lockedForMs={route.lockedForMs} onUnlocked={afterUnlock} onNoVault={toLocked} suspendAutoLock={suspendAutoLock} />
         </DeviceGate>
       );
       break;
@@ -225,7 +242,7 @@ export default function App() {
         <Home
           refreshKey={refreshKey}
           suspendAutoLock={suspendAutoLock}
-          onOpen={(item, highlight) => setRoute({ name: 'view', item, highlight })}
+          onOpen={(item, list, highlight) => setRoute({ name: 'view', item, list, highlight })}
           onCamera={() => setRoute({ name: 'camera' })}
           onSettings={() => setRoute({ name: 'settings' })}
           onBackup={() => setRoute({ name: 'backup', back: 'home' })}
@@ -247,6 +264,8 @@ export default function App() {
           onDestroyed={() => {
             searchIndex.reset();
             clearThumbs();
+            resetListMemory();
+            clearImportNote();
             setRoute({ name: 'destroyed' });
           }}
           onPremium={() => setRoute({ name: 'premium', back: 'settings' })}
@@ -271,14 +290,19 @@ export default function App() {
     case 'transfer':
       screen = <Transfer suspendAutoLock={suspendAutoLock} onClose={home} />;
       break;
-    case 'view':
+    case 'view': {
+      const deleted = (id: string) => {
+        forgetItem(id);
+        home();
+      };
       screen =
         route.item.kind === 'VIDEO' ? (
-          <VideoPlayer item={route.item} onClose={home} onDeleted={home} />
+          <VideoPlayer item={route.item} onClose={home} onDeleted={deleted} />
         ) : (
-          <PhotoViewer item={route.item} highlight={route.highlight} onClose={home} onDeleted={home} />
+          <PhotoViewer item={route.item} list={route.list} highlight={route.highlight} onClose={home} onDeleted={deleted} />
         );
       break;
+    }
   }
 
   return (

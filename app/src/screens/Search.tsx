@@ -53,7 +53,7 @@ const dayOf = (ms: number) => {
   return t('date.dayYear', { month: month(d.getMonth()), day: d.getDate(), year: d.getFullYear() });
 };
 
-export function Search({ items, onBack, onOpen }: { items: VaultItem[]; onBack: () => void; onOpen: (item: VaultItem, query: string) => void }) {
+export function Search({ items, onBack, onOpen }: { items: VaultItem[]; onBack: () => void; onOpen: (item: VaultItem, list: VaultItem[], query?: string) => void }) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [query, setQueryState] = useState(remembered.query);
@@ -187,7 +187,7 @@ export function Search({ items, onBack, onOpen }: { items: VaultItem[]; onBack: 
           <>
             <SectionHeader icon="text-outline" title={browsing ? t(FILTERS.find((f) => f.key === filter)!.label) : t('search.inText')} count={textHits.length} />
             {browsing ? (
-              <Grid items={textHits} tile={tile} onOpen={(i) => onOpen(i, '')} />
+              <Grid items={textHits} tile={tile} onOpen={(i) => onOpen(i, textHits)} />
             ) : (
               <View style={{ gap: 2 }}>
                 {textHits.slice(0, MAX_ROWS).map((item) => {
@@ -197,7 +197,7 @@ export function Search({ items, onBack, onOpen }: { items: VaultItem[]; onBack: 
                     <Pressable
                       key={item.id}
                       accessibilityRole="button"
-                      onPress={() => onOpen(item, settled)}
+                      onPress={() => onOpen(item, textHits, settled)}
                       style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingHorizontal: 16, backgroundColor: C.surface }, pressed && { opacity: 0.75 }]}
                     >
                       <Thumb item={item} rounded style={{ width: 64, height: 64 }} />
@@ -222,7 +222,7 @@ export function Search({ items, onBack, onOpen }: { items: VaultItem[]; onBack: 
         {contentHits.length > 0 && (
           <>
             <SectionHeader icon="image-outline" title={t('search.inContent')} count={contentHits.length} />
-            <Grid items={contentHits} tile={tile} onOpen={(i) => onOpen(i, '')} />
+            <Grid items={contentHits} tile={tile} onOpen={(i) => onOpen(i, contentHits)} />
           </>
         )}
 

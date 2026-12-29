@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -109,6 +110,12 @@ class VaultKeyManager(
             mk.wipe()
         }
     }
+
+    /**
+     * Checks [pin] without opening anything (asked again before the PIN is changed). A wrong
+     * one counts and waits exactly like at the unlock screen.
+     */
+    fun verifyPin(pin: CharArray) = unlock(pin).wipe()
 
     /** Cryptographic erasure: after this no PIN can ever open the old vault. */
     fun destroy() = exclusive { destroyLocked() }
@@ -239,8 +246,23 @@ class VaultKeyManager(
             val envelope = header + Aead.seal(kek, mk, header)
             // Backup first: if the app dies between the two writes, the primary still holds
             // the previous envelope and one of the two always opens (AC-50).
-            SecureFiles.writeAtomic(backupFile, envelope)
-            SecureFiles.writeAtomic(envelopeFile, envelope)
+            // The only way into every photo: prove the new envelope opens with this PIN before
+            // any file is replaced (the key is derived a second time, from the stored header).
+            val proof = openEnvelope(pin, listOf(envelope))
+            lastOpened = null
+            val opens = proof.contentEquals(mk)
+            proof.wipe()
+            if (!opens) throw IntegrityException("New envelope does not open")
+            val previous = runCatching { envelopeFile.readBytes() }.getOrNull()
+            try {
+                SecureFiles.writeAtomic(backupFile, envelope)
+                if (!backupFile.readBytes().contentEquals(envelope)) throw IOException("Envelope not stored")
+                SecureFiles.writeAtomic(envelopeFile, envelope)
+            } catch (e: IOException) {
+                // A failed PIN change leaves only the old PIN working, not both.
+                if (previous != null) runCatching { SecureFiles.writeAtomic(backupFile, previous) }
+                throw e
+            }
         } finally {
             kek.wipe()
         }

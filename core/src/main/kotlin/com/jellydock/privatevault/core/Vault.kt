@@ -132,6 +132,23 @@ class Vault(
         newPin: CharArray,
     ) = keys.changePin(currentPin, newPin)
 
+    /** Checks the PIN; the vault stays open (or locked) as it was. */
+    fun verifyPin(pin: CharArray) = keys.verifyPin(pin)
+
+    /**
+     * When the item was added to this vault (0 = unknown). The item's own date is when it was
+     * taken. Restored and transferred items keep their own date here.
+     */
+    fun addedAtMs(id: String): Long = File(itemDir(id), "data").lastModified()
+
+    /** Items that arrive all at once from a backup or the old phone are not "recently added". */
+    private fun keepOriginalDate(
+        dataFile: File,
+        createdAtMs: Long,
+    ) {
+        if (createdAtMs > 0) dataFile.setLastModified(createdAtMs)
+    }
+
     /** Drops the master key from memory. Call when the app leaves the screen (SPEC AC-07). */
     @Synchronized
     fun lock() {
@@ -185,6 +202,7 @@ class Vault(
             SecureFiles.writeAtomic(File(stage, "key.bak"), sealedKey)
             // The wrapped key is written last: an item without it can never be opened.
             SecureFiles.writeAtomic(File(stage, "key"), sealedKey)
+            if (receivedFrom != null) keepOriginalDate(dataFile, finalMeta.createdAtEpochMs)
             SecureFiles.syncDir(stage)
             // Publish only if this master key is still the vault's key. Another object may
             // have destroyed or recreated the vault; then the original must be kept.
@@ -716,7 +734,7 @@ class Vault(
         val stage = File(staging, id)
         try {
             if (!header.id.contentEquals(idBytes)) throw IntegrityException("Backup item name does not match its content")
-            decodeMeta(Aead.open(fk, header.sealedMeta, aad("meta", idBytes)))
+            val meta = decodeMeta(Aead.open(fk, header.sealedMeta, aad("meta", idBytes)))
             // A thumbnail that does not open is dropped: the photo itself still restores.
             val thumb = header.sealedThumb?.takeIf { runCatching { Aead.open(fk, it, aad("thumb", idBytes)) }.isSuccess }
             SecureFiles.deleteTree(stage)
@@ -732,6 +750,7 @@ class Vault(
             SecureFiles.writeAtomic(File(stage, "meta"), header.sealedMeta)
             SecureFiles.writeAtomic(File(stage, "meta.bak"), header.sealedMeta)
             thumb?.let { SecureFiles.writeAtomic(File(stage, "thumb"), it) }
+            keepOriginalDate(dataFile, meta.createdAtEpochMs)
             SecureFiles.writeAtomic(File(stage, "key.bak"), sealedKey)
             SecureFiles.writeAtomic(File(stage, "key"), sealedKey)
             SecureFiles.syncDir(stage)

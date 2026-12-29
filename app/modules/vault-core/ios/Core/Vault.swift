@@ -48,6 +48,8 @@ final class Vault {
   private var masterKey: [UInt8]?
   // Bumped by every lock(); an unlock that finishes after a lock() is discarded.
   private var lockGeneration: UInt64 = 0
+  // The video being played, if any. lock() closes it, so nothing plays on after a lock.
+  private var stream: VaultStream?
 
   private static let deletedMarker = "deleted"
   private static let sourceFile = "source"
@@ -128,10 +130,15 @@ final class Vault {
     try keys.changePin(current: current, new: newPin)
   }
 
+  /// Checks the PIN; the vault stays open (or locked) as it was.
+  func verifyPin(_ pin: [UInt8]) throws { try keys.verifyPin(pin) }
+
   /// Drops the master key from memory. Call when the app leaves the screen (SPEC AC-07).
   func lock() {
     state.lock()
     defer { state.unlock() }
+    stream?.close()
+    stream = nil
     lockGeneration &+= 1
     masterKey?.wipe()
     masterKey = nil
@@ -181,6 +188,7 @@ final class Vault {
       try SecureFiles.writeAtomic(stage.appendingPathComponent("key.bak"), sealedKey)
       // The wrapped key is written last: an item without it can never be opened.
       try SecureFiles.writeAtomic(stage.appendingPathComponent("key"), sealedKey)
+      if receivedFrom != nil { keepOriginalDate(dataFile, finalMeta.createdAtEpochMs) }
       try SecureFiles.syncDir(stage)
       // Publish only if this master key is still the vault's key.
       try keys.whileKeyIsLive(mk) {
@@ -224,6 +232,47 @@ final class Vault {
       guard SecureFiles.exists(file) else { return nil }
       return try open(fk, try SecureFiles.readBytes(file), aad("thumb", idBytes))
     }
+  }
+
+  /// Opens a video for playing piece by piece: only the parts the player asks for are
+  /// decrypted, in memory. One at a time; the previous one, a lock or [closeStream] ends it.
+  func openStream(id: String) throws -> VaultStream {
+    let generation = currentGeneration()
+    let opened = try withFileKey(id) { fk, idBytes in
+      VaultStream(try ChunkedCipher.Reader(url: try itemDir(id).appendingPathComponent("data"), fileKey: Array(fk), fileId: idBytes))
+    }
+    state.lock()
+    defer { state.unlock() }
+    guard generation == lockGeneration, masterKey != nil else {
+      opened.close()
+      throw VaultError.state("Vault is locked")
+    }
+    stream?.close()
+    stream = opened
+    return opened
+  }
+
+  func closeStream() {
+    state.lock()
+    defer { state.unlock() }
+    stream?.close()
+    stream = nil
+  }
+
+  /// When the item was added to this vault (0 = unknown). The item's own date is when it was
+  /// taken. Restored and transferred items keep their own date here, see [keepOriginalDate].
+  func addedAtMs(id: String) -> Int64 {
+    guard let dir = try? itemDir(id) else { return 0 }
+    let file = dir.appendingPathComponent("data")
+    guard SecureFiles.exists(file) else { return 0 }
+    return Int64(SecureFiles.modifiedAt(file).timeIntervalSince1970 * 1000)
+  }
+
+  /// Items that arrive all at once from a backup or the old phone are not "recently added".
+  private func keepOriginalDate(_ dataFile: URL, _ createdAtMs: Int64) {
+    guard createdAtMs > 0 else { return }
+    let date = Date(timeIntervalSince1970: Double(createdAtMs) / 1000)
+    try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: dataFile.path)
   }
 
   /// Decrypts a single chunk, for seeking in videos.
@@ -651,7 +700,7 @@ final class Vault {
     do {
       let fk = header.fileKey
       guard header.id == idBytes else { throw VaultError.integrity("Backup item name does not match its content") }
-      _ = try Vault.decodeMeta(try open(fk, header.sealedMeta, aad("meta", idBytes)))
+      let meta = try Vault.decodeMeta(try open(fk, header.sealedMeta, aad("meta", idBytes)))
       // A thumbnail that does not open is dropped: the photo itself still restores.
       let thumb = header.sealedThumb.flatMap { t in (try? open(fk, t, aad("thumb", idBytes))) != nil ? t : nil }
       SecureFiles.deleteTree(stage)
@@ -668,6 +717,7 @@ final class Vault {
       try SecureFiles.writeAtomic(stage.appendingPathComponent("meta"), header.sealedMeta)
       try SecureFiles.writeAtomic(stage.appendingPathComponent("meta.bak"), header.sealedMeta)
       if let thumb { try SecureFiles.writeAtomic(stage.appendingPathComponent("thumb"), thumb) }
+      keepOriginalDate(dataFile, meta.createdAtEpochMs)
       try SecureFiles.writeAtomic(stage.appendingPathComponent("key.bak"), sealedKey)
       try SecureFiles.writeAtomic(stage.appendingPathComponent("key"), sealedKey)
       try SecureFiles.syncDir(stage)
