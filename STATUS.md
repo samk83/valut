@@ -1,6 +1,6 @@
 # STATUS — JellyDock PrivateVault
 
-Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
+Last Updated: 2026-12-29 (금고 열림 효과)
 
 | Task / Thread | Status | Progress | Last Updated | Next Action | Owner Action | Branch |
 |---|---|---|---|---|---|---|
@@ -36,3 +36,4 @@ Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
 | 외부 보안 감사 | TODO | 0 | 2026-10-30 | 견적 조사 | 비용 승인 (L3) | - |
 
 GitHub Actions: 사용하지 않음.
+| 금고 열림 효과 (PIN·패턴 통과 뒤, Owner 요청 2026-12-29) | REVIEW | 구현(0.7초, 다이얼 회전 → 문 열림), 타입 통과, 앱 테스트 38개 통과, Lint 새 오류 0, 웹 화면으로 실측 약 0.72초 확인 | 2026-12-29 | PR 확인 → 1.1.6 빌드에 포함(새 네이티브 코드 없음) | PR 확인·Merge, 실기기에서 속도·느낌 확인 | feature/vault-open-animation |

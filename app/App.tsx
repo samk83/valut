@@ -27,6 +27,7 @@ import { clearThumbs } from './src/thumb';
 import { C } from './src/theme';
 import { t } from './src/i18n';
 import { Busy, READABLE_WIDTH } from './src/ui';
+import { VaultOpen, vaultOpenWanted } from './src/VaultOpen';
 
 type Route =
   | { name: 'loading' }
@@ -55,6 +56,9 @@ export default function App() {
   const [fontsLoaded, fontError] = useFonts({ Fraunces_400Regular, Fraunces_600SemiBold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
   const [route, setRoute] = useState<Route>({ name: 'loading' });
   const [refreshKey, setRefreshKey] = useState(0);
+  // The vault-door animation over the home screen right after the PIN or pattern opens it.
+  const [opening, setOpening] = useState(0);
+  const openDone = useCallback(() => setOpening(0), []);
   const routeRef = useRef(route);
   routeRef.current = route;
   // System pickers and permission dialogs push the app to the background; do not lock then.
@@ -64,6 +68,7 @@ export default function App() {
 
   const toLocked = useCallback(async () => {
     // Hide decrypted content at once; status() may wait behind a long native call.
+    setOpening(0);
     setRoute({ name: 'loading' });
     // Forget decrypted thumbnails, search notes and the last search.
     searchIndex.reset();
@@ -164,6 +169,7 @@ export default function App() {
       return;
     }
     home();
+    if (vaultOpenWanted()) setOpening((n) => n + 1);
     VaultCore.recoverPending()
       .then((r) => {
         if (r.saved > 0) setRefreshKey((k) => k + 1);
@@ -288,6 +294,7 @@ export default function App() {
         {fontsLoaded || fontError ? (
           <View style={{ flex: 1, width: '100%', maxWidth: FULL_WIDTH.includes(route.name) ? undefined : READABLE_WIDTH, alignSelf: 'center' }}>{screen}</View>
         ) : null}
+        {opening > 0 ? <VaultOpen key={opening} onDone={openDone} /> : null}
       </BottomInset>
     </SafeAreaProvider>
   );
