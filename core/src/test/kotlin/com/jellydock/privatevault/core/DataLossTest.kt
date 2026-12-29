@@ -300,6 +300,19 @@ class DataLossTest {
     }
 
     @Test
+    fun `captures outside the vault are counted as unsaved, waiting or left in the camera folder`() {
+        val camera = File(dir, "Camera")
+        val inbox = PendingImports(File(dir, "pending"))
+        assertEquals(0, inbox.unsavedCount(camera))
+        camera.mkdirs()
+        val shot = File(camera, "a.jpg").apply { writeBytes(byteArrayOf(1, 2)) }
+        File(camera, "empty.jpg").createNewFile()
+        assertEquals(1, inbox.unsavedCount(camera))
+        inbox.stash(shot, ItemKind.PHOTO)
+        assertEquals(1, inbox.unsavedCount(camera))
+    }
+
+    @Test
     fun `half-written holding copies are ignored`() {
         val inbox = PendingImports(File(dir, "pending").apply { mkdirs() })
         File(dir, "pending/abc.photo.tmp").writeBytes(byteArrayOf(1, 2))

@@ -57,6 +57,12 @@ class PendingImports(private val dir: File) {
     /** Files waiting to be imported, oldest first. Temp files and unknown names are ignored. */
     fun pending(): List<File> = dir.listFiles { f -> f.isFile && kindOf(f) != null }?.sortedBy { it.lastModified() } ?: emptyList()
 
+    /**
+     * Captures that exist only outside the vault: waiting here, or left by a crash in the
+     * camera's own folder [camera]. No backup holds them. Works while the vault is locked.
+     */
+    fun unsavedCount(camera: File): Int = pending().size + (camera.listFiles { f -> f.isFile && f.length() > 0 }?.size ?: 0)
+
     fun kindOf(file: File): ItemKind? =
         when (file.name.substringAfterLast('.', "")) {
             "photo" -> ItemKind.PHOTO

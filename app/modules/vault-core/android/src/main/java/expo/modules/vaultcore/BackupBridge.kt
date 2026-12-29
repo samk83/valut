@@ -28,6 +28,8 @@ internal class BackupBridge(
   private val context: () -> Context,
   private val vault: () -> Vault,
   private val stateDir: () -> File,
+  /** Camera captures on this phone that never reached the vault, so no backup has them. */
+  private val unsaved: () -> Int,
   private val emit: (Map<String, Any?>) -> Unit,
 ) {
   private val lock = Any()
@@ -187,7 +189,7 @@ internal class BackupBridge(
               vault().verifyBackup(folder, rk, { verifyCancelled }) { done, total ->
                 emit(mapOf("phase" to "verify-progress", "done" to done, "total" to total))
               }
-            if (check != null) emit(mapOf("phase" to "verify-done", "safe" to check.safe, "total" to check.total))
+            if (check != null) emit(mapOf("phase" to "verify-done", "safe" to check.safe, "total" to check.total + unsaved()))
           } catch (e: Exception) {
             emit(mapOf("phase" to "verify-error", "error" to errorCode(e)))
           } finally {

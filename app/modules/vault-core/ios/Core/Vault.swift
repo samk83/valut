@@ -947,6 +947,16 @@ final class PendingImports {
       .sorted { SecureFiles.modifiedAt($0) < SecureFiles.modifiedAt($1) }
   }
 
+  /// Captures that exist only outside the vault: waiting here, or left by a crash in the
+  /// camera's own folder [camera]. No backup holds them. Works while the vault is locked.
+  func unsavedCount(camera: URL) -> Int {
+    let stray = SecureFiles.list(camera).filter { f in
+      !SecureFiles.isDirectory(f)
+        && (((try? FileManager.default.attributesOfItem(atPath: f.path)[.size]) as? NSNumber)?.intValue ?? 1) > 0
+    }
+    return pending().count + stray.count
+  }
+
   func kindOf(_ file: URL) -> ItemKind? {
     switch file.pathExtension {
     case "photo": return .PHOTO

@@ -50,7 +50,11 @@ public final class VaultCoreModule: Module {
       self.transfer = TransferBridge(vault: { [unowned self] in try self.requireVault() }) { [weak self] event in
         self?.sendEvent("onTransfer", event)
       }
-      self.backup = BackupBridge(vault: { [unowned self] in try self.requireVault() }, stateDir: self.support) { [weak self] event in
+      self.backup = BackupBridge(
+        vault: { [unowned self] in try self.requireVault() },
+        stateDir: self.support,
+        unsaved: { [unowned self] in self.inbox?.unsavedCount(camera: self.caches.appendingPathComponent("Camera")) ?? 0 }
+      ) { [weak self] event in
         self?.sendEvent("onBackup", event)
       }
       VideoAssetTransportRegistry.registerProvider(VaultVideoTransport.shared)

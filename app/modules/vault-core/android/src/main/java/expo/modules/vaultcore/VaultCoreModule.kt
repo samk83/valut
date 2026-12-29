@@ -65,7 +65,14 @@ class VaultCoreModule : Module() {
       Thread(r, "PhotoReader").apply { priority = Thread.MIN_PRIORITY }
     }
   private val transfer by lazy { TransferBridge({ vault }) { sendEvent("onTransfer", it) } }
-  private val backup by lazy { BackupBridge({ context }, { vault }, { context.noBackupFilesDir }) { sendEvent("onBackup", it) } }
+  private val backup by lazy { 
+    BackupBridge(
+      { context },
+      { vault },
+      { context.noBackupFilesDir },
+      { synchronized(inboxLock) { inbox.unsavedCount(File(context.cacheDir, "Camera")) } },
+    ) { sendEvent("onBackup", it) }
+  }
 
   /**
    * E_LOCKED only when the vault really is locked (search stops); anything else (item deleted
