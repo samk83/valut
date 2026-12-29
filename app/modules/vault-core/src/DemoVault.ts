@@ -38,6 +38,22 @@ function requireUnlocked() {
   if (!unlocked) throw new Error('Vault is locked');
 }
 
+async function check(pin: string): Promise<PinResult> {
+  const gen = lockGeneration;
+  await wait(900);
+  if (gen !== lockGeneration) return { ok: false, error: 'INTERRUPTED' };
+  if (pinHash === null) return { ok: false, error: 'DESTROYED' };
+  if (pin.length < 4) return { ok: false, error: 'INCOMPLETE' };
+  if (lockedFor() > 0) return { ok: false, error: 'LOCKED_OUT', waitMs: lockedFor() };
+  lastAttemptAt = Date.now();
+  if (pin === pinHash) {
+    failures = 0;
+    return { ok: true };
+  }
+  failures++;
+  return { ok: false, error: 'WRONG_PIN', remaining: Math.max(0, FREE_ATTEMPTS - failures), waitMs: delayMs(failures) };
+}
+
 export const DemoVault = {
   isDemo: true as const,
   async status(): Promise<VaultStatus> {
@@ -58,20 +74,17 @@ export const DemoVault = {
     return { ok: true };
   },
   async unlock(pin: string): Promise<PinResult> {
-    const gen = lockGeneration;
-    await wait(900);
-    if (gen !== lockGeneration) return { ok: false, error: 'INTERRUPTED' };
-    if (pinHash === null) return { ok: false, error: 'DESTROYED' };
-    if (pin.length < 4) return { ok: false, error: 'INCOMPLETE' };
-    if (lockedFor() > 0) return { ok: false, error: 'LOCKED_OUT', waitMs: lockedFor() };
-    lastAttemptAt = Date.now();
-    if (pin === pinHash) {
-      failures = 0;
-      unlocked = true;
-      return { ok: true };
-    }
-    failures++;
-    return { ok: false, error: 'WRONG_PIN', remaining: Math.max(0, FREE_ATTEMPTS - failures), waitMs: delayMs(failures) };
+    const r = await check(pin);
+    if (r.ok) unlocked = true;
+    return r;
+  },
+  verifyPin: check,
+  async changePin(current: string, next: string): Promise<PinResult> {
+    const c = checkPin(next);
+    if (c.rejection) return { ok: false, error: 'WEAK_PIN', reason: c.rejection };
+    const r = await check(current);
+    if (r.ok) pinHash = next;
+    return r;
   },
   lock() {
     lockGeneration++;
@@ -85,7 +98,7 @@ export const DemoVault = {
     requireUnlocked();
     await wait(300);
     const id = Math.random().toString(16).slice(2) + Date.now().toString(16);
-    items.unshift({ id, kind, mimeType, createdAt: Date.now(), size: 0, uri });
+    items.unshift({ id, kind, mimeType, createdAt: Date.now(), addedAt: Date.now(), size: 0, uri });
     // The preview keeps nothing once the app closes, so it never lets an original be deleted.
     return { id, safeToDeleteOriginal: false };
   },

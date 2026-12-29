@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.util.Base64
 import com.jellydock.privatevault.core.AlbumOrigin
 import com.jellydock.privatevault.core.Argon2Params
+import com.jellydock.privatevault.core.CaptureDate
 import com.jellydock.privatevault.core.IncompleteEntryException
 import com.jellydock.privatevault.core.ItemKind
 import com.jellydock.privatevault.core.ItemMeta
@@ -149,34 +150,13 @@ class VaultCoreModule : Module() {
         }
       }
 
-      AsyncFunction("unlock") { pin: String ->
-        withPin(pin) { chars ->
-          // Check memory before the core records the attempt: if the OS killed the app in
-          // the middle of the Argon2 run, that attempt would stay counted (SPEC AC-50g).
-          if (!enoughMemoryForPinCheck()) return@withPin mapOf("ok" to false, "error" to "OUT_OF_MEMORY")
-          try {
-            vault.unlock(chars)
-            ok()
-          } catch (e: WrongPinException) {
-            mapOf("ok" to false, "error" to "WRONG_PIN", "remaining" to e.remainingAttempts, "waitMs" to e.waitMs.toDouble())
-          } catch (e: LockedOutException) {
-            mapOf("ok" to false, "error" to "LOCKED_OUT", "waitMs" to e.waitMs.toDouble())
-          } catch (e: VaultDestroyedException) {
-            // No vault key at all (nothing to open). Nothing is deleted here.
-            mapOf("ok" to false, "error" to "DESTROYED")
-          } catch (e: IncompleteEntryException) {
-            mapOf("ok" to false, "error" to "INCOMPLETE")
-          } catch (e: KeysUnavailableException) {
-            mapOf("ok" to false, "error" to "KEYS_UNAVAILABLE")
-          } catch (e: VaultStateException) {
-            mapOf("ok" to false, "error" to "INTERRUPTED")
-          } catch (e: OutOfMemoryError) {
-            mapOf("ok" to false, "error" to "OUT_OF_MEMORY")
-          } catch (e: Exception) {
-            // Keystore/provider failures: the core already rolled the attempt back.
-            mapOf("ok" to false, "error" to "FAILED")
-          }
-        }
+      AsyncFunction("unlock") { pin: String -> withPin(pin) { chars -> pinCheck { vault.unlock(chars) } } }
+
+      /** Checks the PIN again before it is changed. Does not open or lock the vault. */
+      AsyncFunction("verifyPin") { pin: String -> withPin(pin) { chars -> pinCheck { vault.verifyPin(chars) } } }
+
+      AsyncFunction("changePin") { current: String, new: String ->
+        withPin(current) { old -> withPin(new) { chars -> pinCheck { vault.changePin(old, chars) } } }
       }
 
       Function("lock") {
@@ -223,6 +203,7 @@ class VaultCoreModule : Module() {
             "kind" to item.meta.kind.name,
             "mimeType" to item.meta.mimeType,
             "createdAt" to item.meta.createdAtEpochMs.toDouble(),
+            "addedAt" to vault.addedAtMs(item.id).toDouble(),
             "size" to item.meta.sizeBytes.toDouble(),
           )
         }
@@ -329,7 +310,7 @@ class VaultCoreModule : Module() {
           val thumb = runCatching { makeThumbnail(parsed, itemKind) }.getOrNull()
           val result =
             open(parsed).use {
-              vault.importItem(it, ItemMeta(itemKind, mimeType, System.currentTimeMillis()), thumb, sha)
+              vault.importItem(it, ItemMeta(itemKind, mimeType, takenAt(parsed, itemKind) ?: System.currentTimeMillis()), thumb, sha)
             }
           mapOf("id" to result.item.id, "safeToDeleteOriginal" to result.safeToDeleteOriginal)
         } finally {
@@ -356,6 +337,9 @@ class VaultCoreModule : Module() {
       }
 
       Function("closeVideo") { clearPlayback() }
+
+      /** Closes this video only, for one that opened after its screen was left. */
+      Function("closeVideoAt") { uri: String -> Uri.parse(uri).path?.let { p -> File(p).takeIf { it.parentFile == playDir }?.delete() } }
 
       AsyncFunction("delete") { id: String -> vault.delete(id) }
 
@@ -399,6 +383,10 @@ class VaultCoreModule : Module() {
 
       AsyncFunction("checkBackup") { uri: String, key: String -> backup.check(uri, key) }
 
+      AsyncFunction("verifyBackup") { uri: String, key: String -> backup.verify(uri, key) }
+
+      Function("cancelVerify") { backup.cancelVerify() }
+
       AsyncFunction("restoreBackup") { uri: String, key: String -> backup.restore(uri, key) }
 
       AsyncFunction("transferReceive") { transfer.startReceiving() }
@@ -418,6 +406,37 @@ class VaultCoreModule : Module() {
     }
 
   private fun ok() = mapOf<String, Any?>("ok" to true)
+
+  /** Runs a PIN check and turns its outcome into the result shape the screens expect. */
+  private fun pinCheck(check: () -> Unit): Map<String, Any?> {
+    // Check memory before the core records the attempt: if the OS killed the app in
+    // the middle of the Argon2 run, that attempt would stay counted (SPEC AC-50g).
+    if (!enoughMemoryForPinCheck()) return mapOf("ok" to false, "error" to "OUT_OF_MEMORY")
+    return try {
+      check()
+      ok()
+    } catch (e: WrongPinException) {
+      mapOf("ok" to false, "error" to "WRONG_PIN", "remaining" to e.remainingAttempts, "waitMs" to e.waitMs.toDouble())
+    } catch (e: LockedOutException) {
+      mapOf("ok" to false, "error" to "LOCKED_OUT", "waitMs" to e.waitMs.toDouble())
+    } catch (e: WeakPinException) {
+      mapOf("ok" to false, "error" to "WEAK_PIN", "reason" to e.reason.name)
+    } catch (e: VaultDestroyedException) {
+      // No vault key at all (nothing to open). Nothing is deleted here.
+      mapOf("ok" to false, "error" to "DESTROYED")
+    } catch (e: IncompleteEntryException) {
+      mapOf("ok" to false, "error" to "INCOMPLETE")
+    } catch (e: KeysUnavailableException) {
+      mapOf("ok" to false, "error" to "KEYS_UNAVAILABLE")
+    } catch (e: VaultStateException) {
+      mapOf("ok" to false, "error" to "INTERRUPTED")
+    } catch (e: OutOfMemoryError) {
+      mapOf("ok" to false, "error" to "OUT_OF_MEMORY")
+    } catch (e: Exception) {
+      // Keystore/provider failures: the core already rolled the attempt back.
+      mapOf("ok" to false, "error" to "FAILED")
+    }
+  }
 
   private fun <T> withPin(
     pin: String,
@@ -470,6 +489,35 @@ class VaultCoreModule : Module() {
       it.toByteArray()
     }
   }
+
+  /** When the camera took it, from the file itself, or null. */
+  private fun takenAt(
+    uri: Uri,
+    kind: ItemKind,
+  ): Long? =
+    runCatching {
+      val now = System.currentTimeMillis()
+      when (kind) {
+        ItemKind.PHOTO ->
+          open(uri).use {
+            val exif = ExifInterface(it)
+            CaptureDate.fromExif(
+              exif.getAttribute(ExifInterface.TAG_DATETIME_ORIGINAL),
+              if (Build.VERSION.SDK_INT >= 30) exif.getAttribute(ExifInterface.TAG_OFFSET_TIME_ORIGINAL) else null,
+              now,
+            )
+          }
+        ItemKind.VIDEO ->
+          MediaMetadataRetriever().run {
+            try {
+              setDataSource(context, uri)
+              CaptureDate.fromVideo(extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE), now)
+            } finally {
+              release()
+            }
+          }
+      }
+    }.getOrNull()
 
   private fun decodeSampled(uri: Uri): Bitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

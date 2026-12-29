@@ -1,5 +1,6 @@
 import AVFoundation
 import ExpoModulesCore
+import ExpoVideo
 import ImageIO
 import os
 import UIKit
@@ -25,11 +26,10 @@ public final class VaultCoreModule: Module {
     get { stateLock.lock(); defer { stateLock.unlock() }; return _inbox }
     set { stateLock.lock(); _inbox = newValue; stateLock.unlock() }
   }
-  private var playbackTicket = 0
   // Set in OnCreate, before any function can be called.
   private var transfer: TransferBridge!
   private var backup: BackupBridge!
-  private let ticketLock = NSLock()
+  private var cover: PrivacyCover?
 
   private static let thumbPx: CGFloat = 360
 
@@ -53,6 +53,8 @@ public final class VaultCoreModule: Module {
       self.backup = BackupBridge(vault: { [unowned self] in try self.requireVault() }, stateDir: self.support) { [weak self] event in
         self?.sendEvent("onBackup", event)
       }
+      VideoAssetTransportRegistry.registerProvider(VaultVideoTransport.shared)
+      self.cover = PrivacyCover { [weak self] in self?.vault?.isUnlocked ?? false }
       self.queue.sync { self.setUp() }
     }
 
@@ -97,27 +99,19 @@ public final class VaultCoreModule: Module {
 
     AsyncFunction("unlock") { (pin: String) -> [String: Any] in
       let v = try self.requireVault()
-      return self.withPin(pin) { bytes in
-        // Check memory before the core records the attempt (SPEC AC-50g).
-        if !self.enoughMemoryForPinCheck(v) { return ["ok": false, "error": "OUT_OF_MEMORY"] }
-        do {
-          try v.unlock(pin: bytes)
-          return ["ok": true]
-        } catch let e as VaultError {
-          switch e {
-          case .wrongPin(let remaining, let waitMs):
-            return ["ok": false, "error": "WRONG_PIN", "remaining": remaining, "waitMs": Double(waitMs)]
-          case .lockedOut(let waitMs): return ["ok": false, "error": "LOCKED_OUT", "waitMs": Double(waitMs)]
-          // No vault key at all (nothing to open). Nothing is deleted here.
-          case .destroyed: return ["ok": false, "error": "DESTROYED"]
-          case .incompleteEntry: return ["ok": false, "error": "INCOMPLETE"]
-          case .keysUnavailable: return ["ok": false, "error": "KEYS_UNAVAILABLE"]
-          case .state: return ["ok": false, "error": "INTERRUPTED"]
-          default: return ["ok": false, "error": "FAILED"]
-          }
-        } catch {
-          return ["ok": false, "error": "FAILED"]
-        }
+      return self.withPin(pin) { bytes in self.pinCheck(v) { try v.unlock(pin: bytes) } }
+    }.runOnQueue(queue)
+
+    /// Checks the PIN again before it is changed. Does not open or lock the vault.
+    AsyncFunction("verifyPin") { (pin: String) -> [String: Any] in
+      let v = try self.requireVault()
+      return self.withPin(pin) { bytes in self.pinCheck(v) { try v.verifyPin(bytes) } }
+    }.runOnQueue(queue)
+
+    AsyncFunction("changePin") { (current: String, new: String) -> [String: Any] in
+      let v = try self.requireVault()
+      return self.withPin(current) { old in
+        self.withPin(new) { bytes in self.pinCheck(v) { try v.changePin(current: old, new: bytes) } }
       }
     }.runOnQueue(queue)
 
@@ -152,12 +146,14 @@ public final class VaultCoreModule: Module {
     }.runOnQueue(queue)
 
     AsyncFunction("list") { () -> [[String: Any]] in
-      try self.requireVault().list().map { item in
+      let v = try self.requireVault()
+      return try v.list().map { item in
         [
           "id": item.id,
           "kind": item.meta.kind.rawValue,
           "mimeType": item.meta.mimeType,
           "createdAt": Double(item.meta.createdAtEpochMs),
+          "addedAt": Double(v.addedAtMs(id: item.id)),
           "size": Double(item.meta.sizeBytes),
         ]
       }
@@ -244,36 +240,27 @@ public final class VaultCoreModule: Module {
       defer { if deleteSourceFile { self.deleteIfOurCache(url) } }
       let sha = try VaultCoreKitSha(url)
       let thumb = self.makeThumbnail(url, itemKind)
-      let r = try v.importItem(content: FileSource(url), meta: ItemMeta(kind: itemKind, mimeType: mimeType, createdAtEpochMs: self.nowMs()),
+      let r = try v.importItem(content: FileSource(url), meta: ItemMeta(kind: itemKind, mimeType: mimeType, createdAtEpochMs: self.takenAt(url, itemKind) ?? self.nowMs()),
                                thumbnail: thumb, expectedSha256: sha)
       return ["id": r.item.id, "safeToDeleteOriginal": r.safeToDeleteOriginal]
     }.runOnQueue(queue)
 
-    /// Decrypts a video to a private temp file for the player. Deleted on close and on lock.
+    /// Opens a video for the player and returns its address. Nothing is written out: the player
+    /// asks for parts and each part is decrypted in memory (VideoStreaming.swift).
     AsyncFunction("openVideo") { (id: String) -> String in
-      let v = try self.requireVault()
-      self.clearPlayback()
-      let ticket = self.currentTicket()
-      try SecureFiles.mkdirs(self.playDir)
-      self.excludeFromBackup(self.playDir)
-      let mime = (try? v.list().first(where: { $0.id == id })?.meta.mimeType) ?? nil
-      let ext = mime == "video/quicktime" ? "mov" : "mp4"
-      let file = self.playDir.appendingPathComponent("\(UUID().uuidString).\(ext)")
+      let stream = try self.requireVault().openStream(id: id)
       do {
-        let sink = try FileSink(file)
-        try v.read(id: id, output: sink)
+        return VaultVideoTransport.shared.open(stream, quickTime: try stream.isQuickTime()).absoluteString
       } catch {
-        SecureFiles.deleteTree(file)
+        stream.close()
         throw error
       }
-      if self.currentTicket() != ticket {
-        SecureFiles.deleteTree(file)
-        throw Exception(name: "E_CLOSED", description: "Playback was closed")
-      }
-      return file.absoluteString
     }.runOnQueue(queue)
 
     Function("closeVideo") { self.clearPlayback() }
+
+    /// Closes this video only, for one that opened after its screen was left.
+    Function("closeVideoAt") { (uri: String) in VaultVideoTransport.shared.close(only: uri) }
 
     // Encrypted backup + recovery key (owner decision 2026-11-12). Same API as Android.
     AsyncFunction("backupStatus") { () -> [String: Any] in try self.backup.status() }.runOnQueue(queue)
@@ -299,6 +286,10 @@ public final class VaultCoreModule: Module {
     AsyncFunction("dismissRestore") { self.backup.dismissRestore() }.runOnQueue(queue)
 
     AsyncFunction("checkBackup") { (uri: String, key: String) -> [String: Any] in self.backup.check(uri, key) }.runOnQueue(queue)
+
+    AsyncFunction("verifyBackup") { (uri: String, key: String) -> Bool in self.backup.verify(uri, key) }.runOnQueue(queue)
+
+    Function("cancelVerify") { self.backup.cancelVerify() }
 
     AsyncFunction("restoreBackup") { (uri: String, key: String) -> Bool in self.backup.restore(uri, key) }.runOnQueue(queue)
 
@@ -412,6 +403,46 @@ public final class VaultCoreModule: Module {
     return block(bytes)
   }
 
+  /// Runs a PIN check and turns its outcome into the result shape the screens expect.
+  private func pinCheck(_ v: Vault, _ check: () throws -> Void) -> [String: Any] {
+    // Check memory before the core records the attempt (SPEC AC-50g).
+    if !enoughMemoryForPinCheck(v) { return ["ok": false, "error": "OUT_OF_MEMORY"] }
+    do {
+      try check()
+      return ["ok": true]
+    } catch let e as VaultError {
+      switch e {
+      case .wrongPin(let remaining, let waitMs):
+        return ["ok": false, "error": "WRONG_PIN", "remaining": remaining, "waitMs": Double(waitMs)]
+      case .lockedOut(let waitMs): return ["ok": false, "error": "LOCKED_OUT", "waitMs": Double(waitMs)]
+      case .weakPin(let reason): return ["ok": false, "error": "WEAK_PIN", "reason": reason.rawValue]
+      // No vault key at all (nothing to open). Nothing is deleted here.
+      case .destroyed: return ["ok": false, "error": "DESTROYED"]
+      case .incompleteEntry: return ["ok": false, "error": "INCOMPLETE"]
+      case .keysUnavailable: return ["ok": false, "error": "KEYS_UNAVAILABLE"]
+      case .state: return ["ok": false, "error": "INTERRUPTED"]
+      default: return ["ok": false, "error": "FAILED"]
+      }
+    } catch {
+      return ["ok": false, "error": "FAILED"]
+    }
+  }
+
+  /// When the camera took it, from the file itself, or nil.
+  private func takenAt(_ url: URL, _ kind: ItemKind) -> Int64? {
+    switch kind {
+    case .PHOTO:
+      guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
+            let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
+            let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any] else { return nil }
+      return CaptureDate.fromExif(exif[kCGImagePropertyExifDateTimeOriginal] as? String,
+                                  offset: exif[kCGImagePropertyExifOffsetTimeOriginal] as? String, nowMs: nowMs())
+    case .VIDEO:
+      guard let date = AVURLAsset(url: url).creationDate?.dateValue else { return nil }
+      return CaptureDate.plausible(Int64(date.timeIntervalSince1970 * 1000), nowMs: nowMs())
+    }
+  }
+
   private func nowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
 
   private func excludeFromBackup(_ url: URL) {
@@ -421,16 +452,10 @@ public final class VaultCoreModule: Module {
     try? u.setResourceValues(values)
   }
 
-  private func currentTicket() -> Int {
-    ticketLock.lock()
-    defer { ticketLock.unlock() }
-    return playbackTicket
-  }
-
   private func clearPlayback() {
-    ticketLock.lock()
-    playbackTicket += 1
-    ticketLock.unlock()
+    VaultVideoTransport.shared.close()
+    vault?.closeStream()
+    // Versions before 1.2 played from a decrypted temp file; remove one left by a crash.
     for f in SecureFiles.list(playDir) { SecureFiles.deleteTree(f) }
   }
 

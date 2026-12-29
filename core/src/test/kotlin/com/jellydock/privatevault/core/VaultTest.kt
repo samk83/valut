@@ -49,6 +49,18 @@ class VaultTest {
     }
 
     @Test
+    fun `added date is now for imports and the own date for received items`() {
+        val v = newVault()
+        v.create(pin("482915"))
+        val taken = 1_500_000_000_000
+        val mine = v.importItem(byteArrayOf(1).inputStream(), photo.copy(createdAtEpochMs = taken)).item.id
+        val received = v.importItem(byteArrayOf(2).inputStream(), photo.copy(createdAtEpochMs = taken), receivedFrom = "ab".repeat(16)).item.id
+        assertEquals(listOf(taken, taken), v.list().map { it.meta.createdAtEpochMs })
+        assertTrue(v.addedAtMs(mine) > taken)
+        assertEquals(taken, v.addedAtMs(received))
+    }
+
+    @Test
     fun `no plaintext or metadata appears anywhere on disk`() {
         val v = newVault()
         v.create(pin("482915"))

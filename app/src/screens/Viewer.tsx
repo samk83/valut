@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { ComponentProps, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import VaultCore, { VaultItem } from '../../modules/vault-core';
 import { C, F } from '../theme';
@@ -9,6 +9,7 @@ import { month, spacing, t } from '../i18n';
 import { matchingLines, SearchNote, terms } from '../search';
 import { getNote, noteFor, useSearchProgress } from '../searchIndex';
 import { Busy, Button, s } from '../ui';
+import { PhotoPage } from './PhotoPage';
 
 const dayLabel = (ms: number) => {
   const d = new Date(ms);
@@ -115,42 +116,40 @@ function DestroySheet({ item, visible, onCancel, onDone }: { item: VaultItem; vi
   );
 }
 
-/** Decrypted in memory only; there is no share or save button (SPEC AC-40). */
-export function PhotoViewer({ item: first, highlight, onClose, onDeleted }: { item: VaultItem; highlight?: string; onClose: () => void; onDeleted: () => void }) {
-  const [item, setItem] = useState(first);
-  const [photos, setPhotos] = useState<VaultItem[]>([]);
-  const [uri, setUri] = useState<string | null>(null);
-  const [error, setError] = useState(false);
+/**
+ * Decrypted in memory only; there is no share or save button (SPEC AC-40). Swiping goes through
+ * [list], what the user opened the photo from: the gallery, one album, or search results.
+ */
+export function PhotoViewer({
+  item: first,
+  list,
+  highlight,
+  onClose,
+  onDeleted,
+}: {
+  item: VaultItem;
+  list: VaultItem[];
+  highlight?: string;
+  onClose: () => void;
+  onDeleted: (id: string) => void;
+}) {
+  const [photos] = useState(() => {
+    const p = list.filter((i) => i.kind === 'PHOTO');
+    return p.some((i) => i.id === first.id) ? p : [first];
+  });
+  const [index, setIndex] = useState(() => photos.findIndex((p) => p.id === first.id));
+  const item = photos[index] ?? first;
+  const pager = useRef<FlatList<VaultItem>>(null);
   const [rotation, setRotation] = useState(0);
   const [info, setInfo] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+  // The photo on screen when Destroy was tapped: a swipe still settling must not change it.
+  const [doomed, setDoomed] = useState<VaultItem | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const touch = useRef<{ x: number; y: number } | null>(null);
   // Text in the photo, read on this phone (photo search). Opened from a search: shown at once.
   const [showText, setShowText] = useState(!!highlight?.trim() && VaultCore.canRead);
   const [fetched, setFetched] = useState<{ id: string; note: SearchNote | null } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(() => {
-    VaultCore.list()
-      // Same order as the Home grid: newest first.
-      .then((all) => setPhotos(all.filter((i) => i.kind === 'PHOTO').sort((a, b) => b.createdAt - a.createdAt)))
-      .catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    let live = true;
-    setUri(null);
-    setError(false);
-    setRotation(0);
-    VaultCore.photoUri(item)
-      .then((u) => live && setUri(u))
-      .catch(() => live && setError(true));
-    return () => {
-      live = false;
-    };
-  }, [item]);
 
   // Re-render when background reading finishes this photo's note.
   useSearchProgress();
@@ -174,24 +173,15 @@ export function PhotoViewer({ item: first, highlight, onClose, onDeleted }: { it
 
   // The search words' lines are marked strongly, the other lines lightly.
   const marked = new Set(note && highlight ? terms(highlight).flatMap((w) => matchingLines(note, w)) : []);
-  // Where the photo sits inside the box (resizeMode contain). Boxes only for the upright photo.
-  let frame: { x: number; y: number; w: number; h: number } | null = null;
-  if (showText && note && note.w > 0 && note.h > 0 && rotation === 0 && uri && box.w && box.h) {
-    const scale = Math.min(box.w / note.w, box.h / note.h);
-    const w = note.w * scale;
-    const h = note.h * scale;
-    frame = { x: (box.w - w) / 2, y: (box.h - h) / 2, w, h };
-  }
-
-  const index = photos.findIndex((p) => p.id === item.id);
-  const go = (step: number) => {
-    if (index < 0) return;
-    const next = photos[index + step];
-    if (next) setItem(next);
+  const show = (i: number) => {
+    if (i === index || !photos[i]) return;
+    setIndex(i);
+    setRotation(0);
   };
-
-  const sideways = rotation % 180 !== 0;
-  const imgStyle = box.w ? { width: sideways ? box.h : box.w, height: sideways ? box.w : box.h, transform: [{ rotate: `${rotation}deg` }] } : { flex: 1 };
+  const go = (step: number) => {
+    if (!photos[index + step]) return;
+    pager.current?.scrollToIndex({ index: index + step, animated: true });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000' }}>
@@ -199,56 +189,42 @@ export function PhotoViewer({ item: first, highlight, onClose, onDeleted }: { it
         <RoundButton icon="chevron-back" label={t('common.back')} onPress={onClose} />
         <View style={{ alignItems: 'center', gap: 2, flex: 1 }}>
           <Text style={vs.date}>{dayLabel(item.createdAt)}</Text>
-          {index >= 0 && <Text style={vs.count}>{t('viewer.position', { index: index + 1, total: photos.length })}</Text>}
+          <Text style={vs.count}>{t('viewer.position', { index: index + 1, total: photos.length })}</Text>
         </View>
         <View style={{ width: 44 }} />
       </View>
 
-      <View
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}
-        onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-        onTouchStart={(e) => (touch.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })}
-        onTouchEnd={(e) => {
-          const t = touch.current;
-          touch.current = null;
-          if (!t) return;
-          const dx = e.nativeEvent.pageX - t.x;
-          const dy = e.nativeEvent.pageY - t.y;
-          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-        }}
-      >
-        {uri && <Image source={{ uri }} style={imgStyle} resizeMode="contain" />}
-        {frame && note && (
-          <View pointerEvents="none" style={{ position: 'absolute', left: frame.x, top: frame.y, width: frame.w, height: frame.h }}>
-            {note.lines.map((l, i) => {
-              const strong = marked.has(i);
-              return (
-                <View
-                  key={i}
-                  style={{
-                    position: 'absolute',
-                    left: `${l.b[0] * 100}%`,
-                    top: `${l.b[1] * 100}%`,
-                    width: `${l.b[2] * 100}%`,
-                    height: `${l.b[3] * 100}%`,
-                    borderRadius: 3,
-                    borderWidth: strong ? 2 : 1,
-                    borderColor: strong ? '#E8B44A' : 'rgba(242,238,230,0.35)',
-                    backgroundColor: strong ? 'rgba(232,180,74,0.25)' : 'transparent',
-                  }}
-                />
-              );
-            })}
-          </View>
+      <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {box.w > 0 && (
+          <FlatList
+            ref={pager}
+            // A new width (iPad turned or resized) lays the pages out again at the same photo.
+            key={box.w}
+            data={photos}
+            extraData={[index, rotation, box, showText, note]}
+            keyExtractor={(p) => p.id}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            initialScrollIndex={index}
+            getItemLayout={(_, i) => ({ length: box.w, offset: box.w * i, index: i })}
+            initialNumToRender={1}
+            maxToRenderPerBatch={1}
+            // The photo on screen and one on each side: each holds a decrypted photo in memory.
+            windowSize={3}
+            scrollEventThrottle={16}
+            onScroll={(e) => show(Math.round(e.nativeEvent.contentOffset.x / box.w))}
+            renderItem={({ item: p, index: i }) => (
+              <PhotoPage item={p} box={box} active={i === index} rotation={i === index ? rotation : 0} note={i === index && showText ? note : null} marked={marked} />
+            )}
+          />
         )}
-        {error && <Text style={[s.body, { margin: 24, color: C.danger, textAlign: 'center' }]}>{blocked()}</Text>}
-        {!uri && !error && <ActivityIndicator color={C.brass} size="large" />}
         {index > 0 && (
           <Pressable accessibilityLabel={t('viewer.previous')} onPress={() => go(-1)} style={[vs.arrow, { left: 8 }]}>
             <Ionicons name="chevron-back" size={22} color={C.ivory} />
           </Pressable>
         )}
-        {index >= 0 && index < photos.length - 1 && (
+        {index < photos.length - 1 && (
           <Pressable accessibilityLabel={t('viewer.next')} onPress={() => go(1)} style={[vs.arrow, { right: 8 }]}>
             <Ionicons name="chevron-forward" size={22} color={C.ivory} />
           </Pressable>
@@ -313,15 +289,19 @@ export function PhotoViewer({ item: first, highlight, onClose, onDeleted }: { it
         <ToolButton icon="sync-outline" label={t('viewer.rotate')} onPress={() => setRotation((r) => (r + 90) % 360)} />
         {VaultCore.canRead && <ToolButton icon="text-outline" label={t('viewer.text')} active={showText} onPress={() => setShowText((v) => !v)} />}
         <ToolButton icon="information-circle-outline" label={t('viewer.info')} active={info} onPress={() => setInfo((v) => !v)} />
-        <ToolButton icon="trash-outline" label={t('viewer.destroy')} color={C.danger} onPress={() => setConfirm(true)} />
+        <ToolButton icon="trash-outline" label={t('viewer.destroy')} color={C.danger} onPress={() => setDoomed(item)} />
       </View>
-      <DestroySheet item={item} visible={confirm} onCancel={() => setConfirm(false)} onDone={onDeleted} />
+      <DestroySheet item={doomed ?? item} visible={!!doomed} onCancel={() => setDoomed(null)} onDone={() => doomed && onDeleted(doomed.id)} />
     </View>
   );
 }
 
-/** Streams from the vault through a local decrypting source; nothing is written in the clear. */
-export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onClose: () => void; onDeleted: () => void }) {
+/**
+ * iPhone/iPad: the player reads the encrypted video through the vault, part by part, and nothing
+ * is written in the clear (ios/VideoStreaming.swift). Android still plays from a private
+ * decrypted file, removed on close and on lock, so the "nothing cached" label is not shown there.
+ */
+export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onClose: () => void; onDeleted: (id: string) => void }) {
   const [uri, setUri] = useState<string | null>(null);
   const [error, setError] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -331,8 +311,15 @@ export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onC
     p.loop = false;
   });
   useEffect(() => {
-    VaultCore.openVideo(item.id).then(setUri).catch(() => setError(true));
-    return () => VaultCore.closeVideo();
+    let live = true;
+    VaultCore.openVideo(item.id)
+      // Left before it opened: close it now, or its key would stay in memory until the lock.
+      .then((u) => (live ? setUri(u) : VaultCore.closeVideoAt(u)))
+      .catch(() => live && setError(true));
+    return () => {
+      live = false;
+      VaultCore.closeVideo();
+    };
   }, [item]);
   useEffect(() => {
     if (uri) player.play();
@@ -340,6 +327,8 @@ export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onC
   useEffect(() => {
     const t = setInterval(() => {
       try {
+        // A damaged video, or one the lock closed: say so instead of a black screen.
+        if (player.status === 'error') setError(true);
         setTime({ now: player.currentTime, total: player.duration, playing: player.playing, muted: player.muted });
       } catch {}
     }, 250);
@@ -365,14 +354,16 @@ export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onC
     <View style={{ flex: 1, backgroundColor: '#000' }}>
       <View style={vs.top}>
         <RoundButton icon="chevron-back" label={t('common.back')} onPress={onClose} />
-        <View style={vs.streamPill}>
-          <Text style={[s.small, { fontSize: 11, lineHeight: 15, color: C.muted, textAlign: 'center' }]} numberOfLines={2}>{t('viewer.streaming')}</Text>
-        </View>
+        {Platform.OS === 'ios' && (
+          <View style={vs.streamPill}>
+            <Text style={[s.small, { fontSize: 11, lineHeight: 15, color: C.muted, textAlign: 'center' }]} numberOfLines={2}>{t('viewer.streaming')}</Text>
+          </View>
+        )}
         <View style={{ width: 44 }} />
       </View>
 
       <Pressable style={{ flex: 1, justifyContent: 'center' }} onPress={uri ? toggle : undefined} accessibilityLabel={time.playing ? t('viewer.pause') : t('viewer.play')}>
-        {uri && <VideoView player={player} style={{ flex: 1 }} nativeControls={false} contentFit="contain" />}
+        {uri && !error && <VideoView player={player} style={{ flex: 1 }} nativeControls={false} contentFit="contain" />}
         {error && <Text style={[s.body, { margin: 24, color: C.danger, textAlign: 'center' }]}>{blocked()}</Text>}
       </Pressable>
 
@@ -424,7 +415,7 @@ export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onC
         </Pressable>
       </View>
       {!uri && !error && <Busy label={t('viewer.decrypting')} />}
-      <DestroySheet item={item} visible={confirm} onCancel={() => setConfirm(false)} onDone={onDeleted} />
+      <DestroySheet item={item} visible={confirm} onCancel={() => setConfirm(false)} onDone={() => onDeleted(item.id)} />
     </View>
   );
 }

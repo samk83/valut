@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Private Vision Vault",
+    "NSCameraUsageDescription": "Private Vision Vault gebruikt de camera om foto’s en video’s te maken die rechtstreeks in je versleutelde kluis komen.",
+    "NSMicrophoneUsageDescription": "Private Vision Vault gebruikt de microfoon om geluid op te nemen bij video’s die je met de kluiscamera maakt.",
+    "NSPhotoLibraryUsageDescription": "Met Private Vision Vault kies je foto’s en video’s die naar je versleutelde kluis worden gekopieerd. De originelen blijven in je fotobibliotheek.",
+    "NSLocalNetworkUsageDescription": "Private Vision Vault maakt rechtstreeks verbinding met je andere telefoon op dezelfde wifi om je versleutelde kluis te verhuizen. Er gaat niets via het internet.",
+    "NSFaceIDUsageDescription": "Private Vision Vault gebruikt Face ID als eerste vergrendeling voordat je de pincode of het patroon van de kluis invoert. Face ID alleen opent de kluis nooit."
+  }
+}

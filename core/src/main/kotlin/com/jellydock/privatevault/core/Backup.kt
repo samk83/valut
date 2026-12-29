@@ -137,6 +137,9 @@ object RecoveryKey {
 
 data class BackupReport(val written: Int, val removed: Int, val total: Int)
 
+/** How many of the [total] items on this phone are complete in a backup ([safe]). */
+data class BackupCheck(val safe: Int, val total: Int)
+
 data class RestoreReport(val restored: Int, val alreadyHere: Int, val damaged: Int)
 
 internal object BackupFormat {

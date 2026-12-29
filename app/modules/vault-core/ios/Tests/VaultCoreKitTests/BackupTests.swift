@@ -76,6 +76,27 @@ final class BackupTests: XCTestCase {
     XCTAssertEqual(try fresh.restore(from: folder(), recoveryKey: RecoveryKey.parse(keyText)!), RestoreReport(restored: 0, alreadyHere: 3, damaged: 0))
   }
 
+  func testVerifyCountsOnlyItemsTheBackupReallyBringsBack() throws {
+    let v = try phone("old")
+    try v.create(pin: pin)
+    let a = try importBytes(v, Primitives.randomBytes(30_000))
+    _ = try importBytes(v, Primitives.randomBytes(9_000), kind: .VIDEO)
+    let rk = try v.createRecoveryKey()
+    _ = try v.backup(to: folder())
+    v.lock()
+    XCTAssertEqual(try v.verifyBackup(folder(), recoveryKey: rk), BackupCheck(safe: 2, total: 2))
+    XCTAssertNil(try v.verifyBackup(folder(), recoveryKey: rk, cancelled: { true }))
+    XCTAssertThrowsError(try v.verifyBackup(folder(), recoveryKey: RecoveryKey.generate()))
+    // A copy cut short still has its name in the folder, but does not count.
+    let file = folder().dir.appendingPathComponent(a + BackupFormat.ext)
+    try SecureFiles.writeAtomic(file, Array(try SecureFiles.readBytes(file).dropLast(5_000)))
+    XCTAssertEqual(try v.verifyBackup(folder(), recoveryKey: rk), BackupCheck(safe: 1, total: 2))
+    // Added after the backup.
+    try v.unlock(pin: pin)
+    _ = try importBytes(v, [1])
+    XCTAssertEqual(try v.verifyBackup(folder(), recoveryKey: rk), BackupCheck(safe: 1, total: 3))
+  }
+
   func testWrongKeyAndForeignFolderAreRefused() throws {
     let old = try phone("old")
     try old.create(pin: pin)

@@ -9,6 +9,7 @@ import { FREE_LIMIT, planCard, restorePremium, usePremium } from '../premium';
 import { C, F } from '../theme';
 import { spacing, t, tn, UPPERCASE } from '../i18n';
 import { Busy, Button, Rich, s, TestBanner } from '../ui';
+import { ChangeLock } from './Auth';
 import { TermsSheet } from './Terms';
 
 const OK_GREEN = '#9FD3A8';
@@ -107,7 +108,7 @@ export function Settings({
   const [restoring, setRestoring] = useState(false);
   const [status, setStatus] = useState<VaultStatus | null>(null);
   const [items, setItems] = useState<VaultItem[] | null>(null);
-  const [view, setView] = useState<'main' | 'reset'>('main');
+  const [view, setView] = useState<'main' | 'reset' | 'lock'>('main');
   const method = readLockMethod();
   const [hideTrail, setHideTrail] = useState(() => readHideTrail());
   const [deviceGate, setDeviceGate] = useState(() => readDeviceGate());
@@ -130,6 +131,7 @@ export function Settings({
     return () => sub.remove();
   }, [view]);
 
+  if (view === 'lock') return <ChangeLock onClose={() => setView('main')} />;
   if (view === 'reset') return <VaultReset count={items?.length ?? null} onCancel={() => setView('main')} onDestroyed={onDestroyed} />;
 
   const hardware = !!status && HARDWARE_LEVELS.includes(status.hardware);
@@ -194,6 +196,7 @@ export function Settings({
       <Text style={st.section}>{t('settings.key')}</Text>
       <View style={st.group}>
         <Row label={t('settings.unlockWith')} value={method === 'pin' ? t('common.pin') : method === 'pattern' ? t('common.pattern') : t('settings.unknown')} />
+        <LinkRow label={t('settings.changeLock')} onPress={() => setView('lock')} />
         <Row label={t('settings.wrongAttempts')} value={t('settings.wrongAttemptsValue')} last />
       </View>
 

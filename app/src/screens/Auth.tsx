@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
 
 import VaultCore from '../../modules/vault-core';
 import { C, F } from '../theme';
@@ -17,6 +17,7 @@ import {
 import { Key, spacing, t, tn, UPPERCASE } from '../i18n';
 import { formatWait } from '../wait';
 import { Body, Busy, Button, PinDots, Rich, s, Segmented, Title } from '../ui';
+import { ForgotHelp } from './Backup';
 import { TermsSheet } from './Terms';
 
 /** Lock mark: a brass ring with a lock inside. */
@@ -355,6 +356,191 @@ function Attempts({ left }: { left: number }) {
   );
 }
 
+/**
+ * Changes the PIN or pattern (or switches between the two). The current one is asked first and
+ * counts like at the unlock screen. Photos are not touched: only the seal around the vault's
+ * key is made again, and until that is stored the old PIN or pattern keeps working.
+ */
+export function ChangeLock({ onClose }: { onClose: () => void }) {
+  const [saved] = useState(readLockMethod);
+  const [step, setStep] = useState<'current' | 'new' | 'confirm' | 'done'>('current');
+  const [method, setMethod] = useState<LockMethod>(saved ?? 'pin');
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [drawing, setDrawing] = useState(0);
+  const [waitUntil, setWaitUntil] = useState(0);
+  const waitLeft = useCountdown(waitUntil);
+  const waiting = waitLeft > 0;
+  const inFlight = useRef(false);
+  const current = useRef('');
+  const next = useRef('');
+  const check = step === 'new' && method === 'pin' && pin.length > 0 ? VaultCore.checkPin(pin) : null;
+
+  useEffect(() => {
+    VaultCore.status()
+      .then((st) => setWaitUntil(Date.now() + st.lockedForMs))
+      .catch(() => {});
+    return () => {
+      current.current = '';
+      next.current = '';
+    };
+  }, []);
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!inFlight.current) onClose();
+      return true;
+    });
+    return () => sub.remove();
+  }, [onClose]);
+
+  const choose = (m: LockMethod) => {
+    setMethod(m);
+    setPin('');
+    setError(null);
+  };
+
+  const run = async (call: () => ReturnType<typeof VaultCore.unlock>): ReturnType<typeof VaultCore.unlock> => {
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      return await call();
+    } catch {
+      return { ok: false, error: 'INTERRUPTED' };
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
+
+  const failed = (r: Extract<Awaited<ReturnType<typeof VaultCore.unlock>>, { ok: false }>) => {
+    if (r.error === 'WRONG_PIN') {
+      if (r.waitMs > 0) setWaitUntil(Date.now() + r.waitMs);
+      setError(t(method === 'pin' ? 'unlock.wrongPin' : 'unlock.wrongPattern'));
+    } else if (r.error === 'LOCKED_OUT') {
+      setWaitUntil(Date.now() + r.waitMs);
+      setError(null);
+    } else if (r.error === 'OUT_OF_MEMORY') setError(t('unlock.outOfMemory'));
+    else setError(t('unlock.error'));
+  };
+
+  const submit = async (value: string) => {
+    if (inFlight.current || (step === 'current' && waiting)) return;
+    setError(null);
+    setPin('');
+    if (step === 'current') {
+      const r = await run(() => VaultCore.verifyPin(value));
+      if (!r.ok) return failed(r);
+      current.current = value;
+      return setStep('new');
+    }
+    if (step === 'new') {
+      const why = VaultCore.checkPin(value).rejection;
+      if (why) return setError(method === 'pin' ? rejection(why) : t('create.patternTooSimple'));
+      if (value === current.current) return setError(t('change.same'));
+      next.current = value;
+      return setStep('confirm');
+    }
+    if (value !== next.current) {
+      setStep('new');
+      return setError(t(method === 'pin' ? 'create.pinMismatch' : 'create.patternMismatch'));
+    }
+    // If the app dies in the middle, the unlock screen must not guess which pad to show: with
+    // no saved kind it lets the user pick.
+    clearLockMethod();
+    const r = await run(() => VaultCore.changePin(current.current, value));
+    if (r.ok) {
+      saveLockMethod(method);
+      current.current = '';
+      next.current = '';
+      return setStep('done');
+    }
+    // Unclear outcome (interrupted): leave the kind unset. A clear failure: nothing changed.
+    if (r.error !== 'INTERRUPTED' && saved) saveLockMethod(saved);
+    next.current = '';
+    setStep('new');
+    setError(t('change.failed'));
+  };
+
+  const drawn = (dots: number[]) => {
+    if (dots.length < MIN_PATTERN_DOTS) return setError(tn('create.tooFewDots', dots.length, { min: MIN_PATTERN_DOTS }));
+    submit(patternToSecret(dots));
+  };
+
+  if (step === 'done') {
+    return (
+      <View style={[s.screen, { justifyContent: 'center' }]}>
+        <Ionicons name="checkmark-circle" size={48} color={C.ok} />
+        <View style={{ height: 12 }} />
+        <Title>{t('change.done')}</Title>
+        <Body style={{ color: C.muted, marginBottom: 28 }}>{t('change.doneBody')}</Body>
+        <Button label={t('common.ok')} onPress={onClose} />
+      </View>
+    );
+  }
+
+  const isPin = method === 'pin';
+  const sub =
+    step === 'current'
+      ? t(isPin ? 'change.currentPin' : 'change.currentPattern')
+      : step === 'new'
+        ? isPin
+          ? t('create.subPin')
+          : t('create.subPattern', { n: MIN_PATTERN_DOTS })
+        : t(isPin ? 'create.subPinConfirm' : 'create.subPatternConfirm');
+  const counting = !isPin && step !== 'current' && drawing > 0 ? tn('create.dotsConnected', drawing) : null;
+  return (
+    <View style={[s.screen, { paddingTop: 48, paddingBottom: 20 }]}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 16, paddingBottom: 16 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={t('common.back')} onPress={() => !busy && onClose()} style={{ alignSelf: 'flex-start', padding: 8, marginLeft: -8 }}>
+          <Ionicons name="chevron-back" size={26} color={C.ivory} />
+        </Pressable>
+        <View style={{ gap: 8 }}>
+          <Text style={{ fontFamily: F.title, fontSize: 30, lineHeight: 36, color: C.ivory }} accessibilityRole="header">{t(step === 'current' ? 'change.title' : 'change.newTitle')}</Text>
+          <Text style={[s.small, { fontSize: 14, lineHeight: 21 }]}>{sub}</Text>
+        </View>
+        {(step === 'new' || (step === 'current' && saved === null)) && <Segmented value={method} onChange={choose} options={methodOptions(method)} />}
+        {isPin && <PinDots count={pin.length} />}
+        {step === 'new' && isPin && <StrengthCard check={check} />}
+        {step === 'current' && waiting ? (
+          <Rich
+            text={t('unlock.waitFor', { time: formatWait(waitLeft) })}
+            style={[s.small, { textAlign: 'center' }]}
+            strongStyle={{ color: C.brass, fontFamily: F.bold }}
+          />
+        ) : null}
+        {(counting ?? error) ? (
+          <Text accessibilityLiveRegion="polite" style={[s.small, { textAlign: 'center', color: counting ? C.muted : C.danger }]}>{counting ?? error}</Text>
+        ) : null}
+      </ScrollView>
+      {isPin ? (
+        <KeyPad
+          value={pin}
+          onChange={(v) => {
+            setError(null);
+            setPin(v);
+          }}
+          onSubmit={() => submit(pin)}
+          disabled={busy || (step === 'current' && waiting)}
+          size={60}
+        />
+      ) : (
+        <PatternPad
+          onDone={drawn}
+          onProgress={(n) => {
+            setDrawing(n);
+            if (n > 0) setError(null);
+          }}
+          hidePath={step === 'current' && readHideTrail()}
+          disabled={busy || (step === 'current' && waiting)}
+          maxSize={270}
+        />
+      )}
+      {busy && <Busy label={t(step === 'current' ? 'unlock.checking' : 'change.saving')} />}
+    </View>
+  );
+}
+
 /** Counts down to [until] (a Date.now() time). The vault itself enforces the wait. */
 function useCountdown(until: number): number {
   const [now, setNow] = useState(() => Date.now());
@@ -386,11 +572,13 @@ export function Unlock({
   lockedForMs,
   onUnlocked,
   onNoVault,
+  suspendAutoLock,
 }: {
   remaining: number;
   lockedForMs: number;
   onUnlocked: () => void;
   onNoVault: () => void;
+  suspendAutoLock: (on: boolean) => void;
 }) {
   const [pin, setPin] = useState('');
   const [left, setLeft] = useState(remaining);
@@ -406,6 +594,7 @@ export function Unlock({
   const [saved] = useState(readLockMethod);
   const [hideTrail] = useState(readHideTrail);
   const [method, setMethod] = useState<LockMethod>(saved ?? 'pin');
+  const [help, setHelp] = useState(false);
 
   const submit = async (secret: string) => {
     if (inFlight.current || waiting) return;
@@ -458,6 +647,8 @@ export function Unlock({
     }
   };
 
+  if (help) return <ForgotHelp onClose={() => setHelp(false)} suspendAutoLock={suspendAutoLock} />;
+
   return (
     <View style={[s.screen, { alignItems: 'center', paddingTop: 56, paddingHorizontal: 32 }]}>
       {saved === null && (
@@ -507,7 +698,10 @@ export function Unlock({
           }}
         />
       )}
-      <Small style={{ marginTop: 22 }}>
+      <Pressable accessibilityRole="button" disabled={busy} onPress={() => setHelp(true)} hitSlop={8} style={({ pressed }) => [{ marginTop: 16, paddingVertical: 6 }, pressed && { opacity: 0.6 }]}>
+        <Text style={{ fontFamily: F.medium, fontSize: 14, color: C.brass, textAlign: 'center' }}>{t('unlock.forgot')}</Text>
+      </Pressable>
+      <Small style={{ marginTop: 8 }}>
         {method === 'pin'
           ? t('unlock.footerPin')
           : t(hideTrail ? 'unlock.footerPatternHidden' : 'unlock.footerPatternVisible')}

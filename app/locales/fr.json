@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Private Vision Vault",
+    "NSCameraUsageDescription": "Private Vision Vault utilise l’appareil photo pour prendre des photos et des vidéos qui vont directement dans votre coffre chiffré.",
+    "NSMicrophoneUsageDescription": "Private Vision Vault utilise le micro pour enregistrer le son des vidéos que vous filmez avec l’appareil photo du coffre.",
+    "NSPhotoLibraryUsageDescription": "Private Vision Vault vous permet de choisir des photos et des vidéos à copier dans votre coffre chiffré. Les originaux restent dans votre photothèque.",
+    "NSLocalNetworkUsageDescription": "Private Vision Vault se connecte directement à votre autre téléphone sur le même Wi-Fi pour transférer votre coffre chiffré. Rien ne passe par Internet.",
+    "NSFaceIDUsageDescription": "Private Vision Vault utilise Face ID comme premier verrou avant la saisie du code PIN ou du schéma du coffre. Face ID seul n’ouvre jamais le coffre."
+  }
+}

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
@@ -13,6 +14,9 @@ import * as searchIndex from '../searchIndex';
 import { Thumb } from '../thumb';
 import { Body, Button, READABLE_WIDTH, s, TestBanner, Title } from '../ui';
 import { loadAlbums, resetAlbums } from '../albumStore';
+import { clearImportNote, readImportNote, saveImportNote } from '../importNote';
+import { forgetOffsets, keepItems, keptItems, resetListMemory } from '../listMemory';
+import { lockEpoch } from '../lockEpoch';
 import { AddToAlbumSheet, AlbumNameSheet, AlbumRow, AlbumScreen, FolderPlusIcon } from './Albums';
 import { Gallery } from './Gallery';
 import { Search } from './Search';
@@ -29,6 +33,7 @@ type Result = {
   leftOut: number;
 };
 type Progress = { index: number; total: number; sealed: number; sealedCurrent: boolean };
+const KEEP_AWAKE = 'import';
 type View_ = 'home' | 'importing' | 'result';
 
 /** Home, a full-screen gallery (photos or videos), an album, or search. */
@@ -38,14 +43,19 @@ const remembered: { mode: Mode; searchFrom: Mode; albumId: string | null } = { m
 
 function rememberMode(m: Mode) {
   if (m === 'search' && remembered.mode !== 'search') remembered.searchFrom = remembered.mode;
+  if (m === 'home') forgetOffsets();
   remembered.mode = m;
 }
+
+/** When the item came into the vault; its own date (createdAt) is when it was taken. */
+const addedAt = (i: VaultItem) => i.addedAt || i.createdAt;
 
 /** After a lock the next unlock starts on Home. */
 export function resetHomeMode() {
   remembered.mode = 'home';
   remembered.searchFrom = 'home';
   remembered.albumId = null;
+  resetListMemory();
   resetAlbums();
 }
 
@@ -63,8 +73,8 @@ export function Home({
   suspendAutoLock,
   refreshKey,
 }: {
-  /** [highlight]: the search words to mark in the photo. */
-  onOpen: (item: VaultItem, highlight?: string) => void;
+  /** [list]: what the user is looking at, in order; swiping stays inside it. [highlight]: the search words to mark in the photo. */
+  onOpen: (item: VaultItem, list: VaultItem[], highlight?: string) => void;
   onCamera: () => void;
   onSettings: () => void;
   onBackup: () => void;
@@ -73,7 +83,7 @@ export function Home({
   suspendAutoLock: (on: boolean) => void;
   refreshKey: number;
 }) {
-  const [items, setItems] = useState<VaultItem[]>([]);
+  const [items, setItems] = useState<VaultItem[]>(keptItems);
   const plan = usePremium();
   const itemsRef = useRef(items);
   useEffect(() => {
@@ -106,6 +116,8 @@ export function Home({
   const [view, setView] = useState<View_>('home');
   const [progress, setProgress] = useState<Progress>({ index: 0, total: 0, sealed: 0, sealedCurrent: false });
   const [result, setResult] = useState<Result | null>(null);
+  // An import that a lock or a closed app cut short (read once, right after unlocking).
+  const [stopped, setStopped] = useState(readImportNote);
   const cancelRef = useRef(false);
   const [cancelling, setCancelling] = useState(false);
 
@@ -113,10 +125,14 @@ export function Home({
   const loadedRef = useRef(false);
   const [backup, setBackup] = useState<BackupStatus | null>(null);
   const load = useCallback(async () => {
+    const epoch = lockEpoch();
     try {
       const list = await VaultCore.list();
+      // Locked meanwhile: this list must not stay in memory.
+      if (epoch !== lockEpoch()) return;
       itemsRef.current = list;
       loadedRef.current = true;
+      keepItems(list);
       setItems(list);
     } catch {
       setItems([]);
@@ -173,9 +189,13 @@ export function Home({
     // A second tap while the picker is opening must not start another import.
     if (importing.current) return;
     importing.current = true;
+    // The screen turning off would lock the vault and stop the import, also while the picker
+    // is still preparing its copies.
+    activateKeepAwakeAsync(KEEP_AWAKE).catch(() => {});
     try {
       await runImport();
     } finally {
+      deactivateKeepAwake(KEEP_AWAKE).catch(() => {});
       importing.current = false;
     }
   };
@@ -183,6 +203,7 @@ export function Home({
   const runImport = async () => {
     const slots = await roomLeft();
     if (slots === 0) return;
+    const epoch = lockEpoch();
     suspendAutoLock(true);
     let picked: ImagePicker.ImagePickerResult;
     try {
@@ -204,6 +225,11 @@ export function Home({
       suspendAutoLock(false);
     }
     if (picked.canceled || picked.assets.length === 0) return;
+    if (lockEpoch() !== epoch) {
+      // Locked while the picker was open: nothing was added, and the next unlock says so.
+      saveImportNote({ total: picked.assets.length, done: 0 });
+      return;
+    }
     const { take: assets, leftOut } = fitToSlots(picked.assets, slots);
     cancelRef.current = false;
     setCancelling(false);
@@ -214,6 +240,8 @@ export function Home({
     let photosAdded = 0;
     let videosAdded = 0;
     let stoppedEarly = false;
+    setStopped(null);
+    saveImportNote({ total, done: 0 });
     for (const [i, a] of assets.entries()) {
       if (cancelRef.current) {
         stoppedEarly = true;
@@ -227,13 +255,17 @@ export function Home({
         // temporary copy afterwards (never the gallery original, which stays where it was).
         await VaultCore.importUri(a.uri, kind, a.mimeType ?? (isVideo ? 'video/mp4' : 'image/jpeg'), true);
         ok++;
+        saveImportNote({ total, done: ok });
         if (isVideo) videosAdded++;
         else photosAdded++;
         setProgress({ index: i + 1, total, sealed: ok, sealedCurrent: true });
       } catch {
         failed++;
       }
+      // The vault locked: nothing more can be saved, and the note stays for the next unlock.
+      if (lockEpoch() !== epoch) return;
     }
+    clearImportNote();
     setResult({
       ok,
       failed,
@@ -248,7 +280,7 @@ export function Home({
 
   const photos = useMemo(() => items.filter((i) => i.kind === 'PHOTO'), [items]);
   const videos = useMemo(() => items.filter((i) => i.kind === 'VIDEO'), [items]);
-  const recent = useMemo(() => [...items].sort((a, b) => b.createdAt - a.createdAt), [items]);
+  const recent = useMemo(() => [...items].sort((a, b) => addedAt(b) - addedAt(a)), [items]);
   const { width } = useWindowDimensions();
   // Photos without a search note are read in the background while the vault is open.
   useEffect(() => {
@@ -339,7 +371,7 @@ export function Home({
           kind={mode}
           items={mode === 'PHOTO' ? photos : videos}
           onBack={() => setMode('home')}
-          onOpen={(item) => onOpen(item)}
+          onOpen={onOpen}
           onSearch={() => setMode('search')}
           onDeleted={load}
           actionBar={actionBar}
@@ -378,10 +410,10 @@ export function Home({
     );
   }
   if (mode === 'album' && albumId) {
-    return <AlbumScreen key={albumId} albumId={albumId} items={items} startPicking={pickNow} onBack={leaveAlbum} onOpen={(item) => onOpen(item)} />;
+    return <AlbumScreen key={albumId} albumId={albumId} items={items} startPicking={pickNow} onBack={leaveAlbum} onOpen={onOpen} />;
   }
   if (mode === 'search') {
-    return <Search items={items} onBack={() => setMode(searchOrigin())} onOpen={(item, query) => onOpen(item, query)} />;
+    return <Search items={items} onBack={() => setMode(searchOrigin())} onOpen={onOpen} />;
   }
 
   // Up to five rows of the newest items, edge to edge.
@@ -430,6 +462,29 @@ export function Home({
             <Text style={chipText}>{t('home.chipOffline')}</Text>
           </Chip>
         </View>
+        {stopped && (
+          <View
+            accessibilityRole="alert"
+            style={{ marginHorizontal: 22, marginTop: 14, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: '#4A3420', backgroundColor: '#1A1410', flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}
+          >
+            <Ionicons name="alert-circle-outline" size={22} color="#F0B98A" />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 14, color: '#F0B98A' }}>{t('home.stoppedTitle')}</Text>
+              <Text style={[s.small, { color: '#D4C4B5' }]}>{t('home.stoppedBody', { done: stopped.done, total: stopped.total })}</Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              hitSlop={12}
+              onPress={() => {
+                clearImportNote();
+                setStopped(null);
+              }}
+            >
+              <Ionicons name="close" size={20} color={C.faint} />
+            </Pressable>
+          </View>
+        )}
         {!VaultCore.isDemo && backup && (!backup.keyConfirmed || !backup.folderName || !!backup.lastError || backup.restorePending) && (
           <Pressable
             accessibilityRole="button"
@@ -478,7 +533,7 @@ export function Home({
           </View>
         ) : (
           <>
-            <View style={{ flexDirection: 'row', alignItems: 'baseline', paddingHorizontal: 22, paddingTop: 24, paddingBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, paddingHorizontal: 22, paddingTop: 24, paddingBottom: 12 }}>
               <Text style={{ flex: 1, fontFamily: F.title, fontSize: 18, color: C.muted }} accessibilityRole="header">
                 {t('home.recent')}
               </Text>
@@ -488,7 +543,7 @@ export function Home({
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2 }}>
               {shownRecent.map((it) => (
-                <Thumb key={it.id} item={it} onPress={() => onOpen(it)} style={{ width: recentTile, height: recentTile }} />
+                <Thumb key={it.id} item={it} onPress={() => onOpen(it, recent)} style={{ width: recentTile, height: recentTile }} />
               ))}
             </View>
           </>

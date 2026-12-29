@@ -29,7 +29,10 @@ export type VaultItem = {
   id: string;
   kind: ItemKind;
   mimeType: string;
+  /** When it was taken (or imported, if the file does not say). */
   createdAt: number;
+  /** When it was added to this vault, 0 if unknown. */
+  addedAt: number;
   size: number;
 };
 
@@ -74,6 +77,9 @@ export type BackupError = 'NOT_A_BACKUP' | 'WRONG_KEY' | 'BAD_KEY' | 'NO_KEY' | 
 export type BackupEvent =
   | { phase: 'backup-done'; written: number; removed: number; total: number }
   | { phase: 'backup-error'; error: BackupError }
+  | { phase: 'verify-progress'; done: number; total: number }
+  | { phase: 'verify-done'; safe: number; total: number }
+  | { phase: 'verify-error'; error: BackupError }
   | { phase: 'restore-progress'; done: number; total: number }
   | { phase: 'restore-done'; restored: number; alreadyHere: number; damaged: number }
   | { phase: 'restore-error'; error: BackupError };
@@ -85,6 +91,10 @@ declare class VaultCoreModule extends NativeModule<Events> {
   checkPin(pin: string): PinCheck;
   create(pin: string): Promise<PinResult>;
   unlock(pin: string): Promise<PinResult>;
+  /** Checks the PIN again; the vault stays open. Wrong ones count like at the unlock screen. */
+  verifyPin(pin: string): Promise<PinResult>;
+  /** Seals the same master key under a new PIN. On failure the old PIN still works. */
+  changePin(current: string, next: string): Promise<PinResult>;
   lock(): void;
   list(): Promise<VaultItem[]>;
   thumbnail(id: string): Promise<string | null>;
@@ -99,6 +109,8 @@ declare class VaultCoreModule extends NativeModule<Events> {
   importCapture(uri: string, kind: ItemKind): Promise<{ saved: boolean; waiting: number }>;
   openVideo(id: string): Promise<string>;
   closeVideo(): void;
+  /** Closes this one only, if it is still the open one. */
+  closeVideoAt(uri: string): void;
   delete(id: string): Promise<void>;
   destroy(): Promise<void>;
   /** Albums (labels only): the app's sealed album list as JSON, or null if none yet. */
@@ -133,6 +145,12 @@ declare class VaultCoreModule extends NativeModule<Events> {
   /** Starts a backup in the background (false if one is running or none is set up). */
   backupNow(): Promise<boolean>;
   checkBackup(uri: string, key: string): Promise<{ ok: true; count: number } | { ok: false; error: BackupError }>;
+  /**
+   * Reads the backup completely and counts the items on this phone it can bring back. Works
+   * while locked; the result arrives as onBackup events (verify-*).
+   */
+  verifyBackup(uri: string, key: string): Promise<boolean>;
+  cancelVerify(): void;
   /** Starts a restore; progress and the result arrive as onBackup events. */
   restoreBackup(uri: string, key: string): Promise<boolean>;
 }
@@ -150,6 +168,8 @@ const Vault = native
       checkPin: (pin: string) => native.checkPin(pin),
       create: (pin: string) => native.create(pin),
       unlock: (pin: string) => native.unlock(pin),
+      verifyPin: (pin: string) => native.verifyPin(pin),
+      changePin: (current: string, next: string) => native.changePin(current, next),
       lock: () => native.lock(),
       list: () => native.list(),
       importUri: (uri: string, kind: ItemKind, mimeType: string, deleteSourceFile: boolean) =>
@@ -164,6 +184,7 @@ const Vault = native
       photoUri: async (item: VaultItem) => `data:${item.mimeType || 'image/jpeg'};base64,${await native.readPhoto(item.id)}`,
       openVideo: (id: string) => native.openVideo(id),
       closeVideo: () => native.closeVideo(),
+      closeVideoAt: (uri: string) => native.closeVideoAt(uri),
       delete: (id: string) => native.delete(id),
       destroy: () => native.destroy(),
       readAlbums: () => native.readAlbums(),
@@ -188,6 +209,8 @@ const Vault = native
       setBackupFolder: (uri: string) => native.setBackupFolder(uri),
       backupNow: () => native.backupNow(),
       checkBackup: (uri: string, key: string) => native.checkBackup(uri, key),
+      verifyBackup: (uri: string, key: string) => native.verifyBackup(uri, key),
+      cancelVerify: () => native.cancelVerify(),
       restoreBackup: (uri: string, key: string) => native.restoreBackup(uri, key),
       onBackup: (fn: (e: BackupEvent) => void) => native.addListener('onBackup', fn),
     }
@@ -200,6 +223,7 @@ const Vault = native
       photoUri: async (item: VaultItem) => DemoVault.uriOf(item.id),
       openVideo: async (id: string) => DemoVault.uriOf(id),
       closeVideo: () => {},
+      closeVideoAt: (_uri: string) => {},
       // Expo Go has no on-device text reading; the search screen says so.
       canRead: false as const,
       analyze: async (_id: string): Promise<string | null> => null,
@@ -233,6 +257,8 @@ const Vault = native
       setBackupFolder: async (_uri: string): Promise<{ ok: false; error: BackupError }> => ({ ok: false, error: 'FAILED' }),
       backupNow: async () => false,
       checkBackup: async (_uri: string, _key: string): Promise<{ ok: false; error: BackupError }> => ({ ok: false, error: 'FAILED' }),
+      verifyBackup: async (_uri: string, _key: string) => false,
+      cancelVerify: () => {},
       restoreBackup: async (_uri: string, _key: string) => false,
       onBackup: (_fn: (e: BackupEvent) => void) => ({ remove: () => {} }),
     };

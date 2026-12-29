@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemKind, VaultItem } from '../../modules/vault-core';
 import { monthStandalone, t, tn } from '../i18n';
+import { keepOffset, keptOffset, startRow } from '../listMemory';
 import { clampOffset, dragSelection, inOrder, tileAt, toggle } from '../selection';
 import { C, F } from '../theme';
 import { Thumb } from '../thumb';
@@ -59,7 +60,7 @@ export function Gallery({
   kind: ItemKind;
   items: VaultItem[];
   onBack: () => void;
-  onOpen: (item: VaultItem) => void;
+  onOpen: (item: VaultItem, list: VaultItem[]) => void;
   onSearch: () => void;
   /** Called after items were destroyed from select mode, so the list can be loaded again. */
   onDeleted: () => void;
@@ -100,7 +101,10 @@ export function Gallery({
   const barHeight = top + 52;
   const [shift] = useState(() => new Animated.Value(0));
   const hidden = useRef(false);
-  const lastY = useRef(0);
+  // Back from a photo: start where the list was. Used once; a new column count starts at the top.
+  const [startAt, setStartAt] = useState(() => keptOffset(kind));
+  const settled = useRef(false);
+  const lastY = useRef(startAt);
   const showBar = (show: boolean) => {
     if (hidden.current === !show) return;
     hidden.current = !show;
@@ -110,6 +114,7 @@ export function Gallery({
     const y = e.nativeEvent.contentOffset.y;
     const dy = y - lastY.current;
     lastY.current = y;
+    keepOffset(kind, y);
     if (y <= barHeight || selected !== null) showBar(true);
     else if (dy > 6) showBar(false);
     else if (dy < -6) showBar(true);
@@ -128,8 +133,12 @@ export function Gallery({
       origin.current = { x, y };
     });
   // A new column count remounts the list at the top, so the remembered offset must follow.
+  const lastCols = useRef(cols);
   useEffect(() => {
+    if (lastCols.current === cols) return;
+    lastCols.current = cols;
     lastY.current = 0;
+    setStartAt(0);
   }, [cols]);
   const drag = useRef<{ armed: boolean; moving: boolean; anchor: number; base: Set<string>; last: { x: number; y: number } | null }>({
     armed: false,
@@ -248,11 +257,17 @@ export function Gallery({
         scrollEnabled={!dragging}
         onContentSizeChange={(_, h) => {
           contentHeight.current = h;
+          // The first frame starts at the right row; this sets the exact spot, once.
+          if (settled.current || h <= barHeight + 130) return;
+          settled.current = true;
+          if (startAt > 0) listRef.current?.scrollToOffset({ offset: startAt, animated: false });
         }}
+        getItemLayout={(_, row) => ({ length: size, offset: barHeight + (size + GAP) * row, index: row })}
+        initialScrollIndex={startRow(startAt, barHeight, size + GAP, Math.ceil(sorted.length / cols))}
         renderItem={({ item, index }) => (
           <Thumb
             item={item}
-            onPress={() => (selected ? setSelected((cur) => (cur ? toggle(cur, item.id) : cur)) : onOpen(item))}
+            onPress={() => (selected ? setSelected((cur) => (cur ? toggle(cur, item.id) : cur)) : onOpen(item, sorted))}
             onLongPress={() => startSelect(index)}
             onSelectAction={() => (selected ? setSelected((cur) => (cur ? toggle(cur, item.id) : cur)) : setSelected(new Set([item.id])))}
             onPressOut={tileReleased}

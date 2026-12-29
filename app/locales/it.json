@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Private Vision Vault",
+    "NSCameraUsageDescription": "Private Vision Vault usa la fotocamera per scattare foto e registrare video che vanno direttamente nella tua cassaforte crittografata.",
+    "NSMicrophoneUsageDescription": "Private Vision Vault usa il microfono per registrare l’audio dei video che riprendi con la fotocamera della cassaforte.",
+    "NSPhotoLibraryUsageDescription": "Private Vision Vault ti permette di scegliere foto e video da copiare nella tua cassaforte crittografata. Gli originali restano nella libreria foto.",
+    "NSLocalNetworkUsageDescription": "Private Vision Vault si connette direttamente all’altro tuo telefono sullo stesso Wi-Fi per trasferire la cassaforte crittografata. Nulla passa da Internet.",
+    "NSFaceIDUsageDescription": "Private Vision Vault usa Face ID come primo blocco prima di inserire il PIN o la sequenza della cassaforte. Face ID da solo non apre mai la cassaforte."
+  }
+}

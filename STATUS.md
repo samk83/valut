@@ -1,6 +1,6 @@
 # STATUS — JellyDock PrivateVault
 
-Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
+Last Updated: 2026-12-29 (개선사항 8건 + 금고 열림 효과)
 
 | Task / Thread | Status | Progress | Last Updated | Next Action | Owner Action | Branch |
 |---|---|---|---|---|---|---|
@@ -36,3 +36,5 @@ Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
 | 외부 보안 감사 | TODO | 0 | 2026-10-30 | 견적 조사 | 비용 승인 (L3) | - |
 
 GitHub Actions: 사용하지 않음.
+| 금고 열림 효과 — 금색 링 퍼즐 (Owner 시안 A2 승인 2026-12-29) | REVIEW | 1차 단순 문(0.7초) → Owner 요청으로 화려한 금색 시안 3안 → 1안 정교화(A2) 승인 → 구현(1.22초, 층별 이미지 + 네이티브 애니메이션), 타입·앱 테스트 38개 통과, Lint 새 오류 0, 웹 화면 녹화로 시안과 같은지 확인 | 2026-12-29 | 1.1.6 빌드에 포함(개선사항 8건과 함께), 1.1.6 미리보기 영상 첫 장면에 사용 | PR 확인·Merge, 실기기에서 속도·느낌 확인 | feature/vault-open-animation |
+| 개선사항 8건 (Owner 요청 2026-12-29) | REVIEW | 구현 완료, 앱 테스트 46개·Swift 68개·Kotlin 코어 테스트·타입·언어팩 15개·Android 컴파일 통과, 내부 QA 6건 수정, Lint 새 오류 0(이전부터 8건). iPhone 컴파일·실기기 미확인 | 2026-12-29 | PR Merge → 1.1.6 빌드(네이티브 변경) → TestFlight 확인 | PR 확인·Merge, TestFlight 실기기 확인 | feature/review-fixes-1.2 (금고 열림 효과 브랜치 포함) |

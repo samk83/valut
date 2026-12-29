@@ -151,6 +151,46 @@ final class BackupBridge {
     }
   }
 
+  /// Reads the whole backup in the background and counts what it can bring back of the items on
+  /// this phone; progress and the result arrive as events. Works while the vault is locked.
+  func verify(_ uri: String, _ keyText: String) -> Bool {
+    guard let rk = RecoveryKey.parse(keyText), let picked = URL(string: uri), let v = try? vault() else { return false }
+    guard begin() else { return false }
+    setVerifyCancelled(false)
+    queue.async {
+      defer { self.end() }
+      var key = rk
+      defer { key.wipe() }
+      do {
+        let check = try self.withAccess(picked) {
+          try v.verifyBackup(try BackupBridge.open(picked, create: false), recoveryKey: key, cancelled: { self.verifyCancelled }) { done, total in
+            self.emit(["phase": "verify-progress", "done": done, "total": total])
+          }
+        }
+        if let check { self.emit(["phase": "verify-done", "safe": check.safe, "total": check.total]) }
+      } catch {
+        self.emit(["phase": "verify-error", "error": BackupBridge.code(error)])
+      }
+    }
+    return true
+  }
+
+  /// The user left the check: stop after the item being read.
+  func cancelVerify() { setVerifyCancelled(true) }
+
+  private var _verifyCancelled = false
+  private var verifyCancelled: Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return _verifyCancelled
+  }
+
+  private func setVerifyCancelled(_ value: Bool) {
+    lock.lock()
+    _verifyCancelled = value
+    lock.unlock()
+  }
+
   /// Restores in the background; progress and the result arrive as events.
   func restore(_ uri: String, _ keyText: String) -> Bool {
     guard let rk = RecoveryKey.parse(keyText), let picked = URL(string: uri), let v = try? vault() else { return false }

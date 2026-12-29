@@ -26,7 +26,7 @@ final class VaultKeyManager {
   private let params: Argon2Params
   private let lastAttempt: LockoutRecord
 
-  // Bytes of the envelope copy that opened in the current unlock; used only by repairCopies.
+  // Bytes of the envelope copy that opened last, for repairCopies and changePin.
   private var lastOpened: [UInt8]?
 
   init(envelopeFile: URL, counter: AttemptCounter, hardwareKey: HardwareKey, params: Argon2Params,
@@ -85,7 +85,10 @@ final class VaultKeyManager {
 
   /// Checks [pin] and returns the master key. While a wait runs, .lockedOut is thrown unchecked.
   func unlock(pin: [UInt8]) throws -> [UInt8] {
-    try exclusive { try unlockLocked(pin) }
+    try exclusive {
+      defer { lastOpened = nil }
+      return try unlockLocked(pin)
+    }
   }
 
   /// Runs [block] only if [mk] is still the live master key, holding the vault lock.
@@ -104,8 +107,20 @@ final class VaultKeyManager {
       if let r = PinPolicy.check(newPin) { throw VaultError.weakPin(r) }
       var mk = try unlockLocked(current)
       defer { mk.wipe() }
-      try writeEnvelope(pin: newPin, mk: mk)
+      let current = lastOpened
+      lastOpened = nil
+      // Both copies are rewritten one after the other, so the main one must hold the envelope
+      // that just opened. If it is damaged and could not be repaired, nothing is touched.
+      guard let current, (try? SecureFiles.readBytes(envelopeFile)) == current else { throw VaultError.io("Envelope not repaired") }
+      try writeEnvelope(pin: newPin, mk: mk, replacing: current)
     }
+  }
+
+  /// Checks [pin] without opening anything (asked again before the PIN is changed). A wrong
+  /// one counts and waits exactly like at the unlock screen.
+  func verifyPin(_ pin: [UInt8]) throws {
+    var mk = try unlock(pin: pin)
+    mk.wipe()
   }
 
   /// Cryptographic erasure: after this no PIN can ever open the old vault.
@@ -169,7 +184,6 @@ final class VaultKeyManager {
   /// After a successful unlock, rewrite a missing or damaged copy (SPEC AC-50).
   private func repairCopies(_ mk: [UInt8]) {
     guard let good = lastOpened else { return }
-    lastOpened = nil
     if (try? SecureFiles.readBytes(envelopeFile)) != good { try? SecureFiles.writeAtomic(envelopeFile, good) }
     if (try? SecureFiles.readBytes(backupFile)) != good { try? SecureFiles.writeAtomic(backupFile, good) }
     let check = keyCheck(mk)
@@ -217,16 +231,32 @@ final class VaultKeyManager {
     return try block()
   }
 
-  private func writeEnvelope(pin: [UInt8], mk: [UInt8]) throws {
+  /// [previous]: the envelope to go back to if a write fails. It must be one that opened.
+  private func writeEnvelope(pin: [UInt8], mk: [UInt8], replacing previous: [UInt8]? = nil) throws {
     let salt = Primitives.randomBytes(Kdf.saltBytes)
     let header = encodeHeader(params, salt)
     var kek = try deriveKek(pin: pin, salt: salt, params: params)
     defer { kek.wipe() }
     let nonce = Primitives.randomBytes(12)
     let envelope = header + nonce + (try Primitives.aesGcmSeal(key: kek, nonce: nonce, plaintext: mk, aad: header))
-    // Backup first: if the app dies between the two writes, one copy always opens.
-    try SecureFiles.writeAtomic(backupFile, envelope)
-    try SecureFiles.writeAtomic(envelopeFile, envelope)
+    // The only way into every photo: prove the new envelope opens with this PIN before any
+    // file is replaced (the key is derived a second time, from the stored header).
+    var proof = try openEnvelope(pin: pin, copies: [envelope])
+    lastOpened = nil
+    defer { proof.wipe() }
+    guard Primitives.equal(proof, mk) else { throw VaultError.integrity("New envelope does not open") }
+    do {
+      // Backup first: if the app dies between the two writes, one copy always opens.
+      try SecureFiles.writeAtomic(backupFile, envelope)
+      guard try SecureFiles.readBytes(backupFile) == envelope else { throw VaultError.io("Envelope not stored") }
+      try SecureFiles.writeAtomic(envelopeFile, envelope)
+    } catch {
+      // A failed PIN change leaves only the old PIN working, not both.
+      if let previous {
+        for f in [envelopeFile, backupFile] where (try? SecureFiles.readBytes(f)) != previous { try? SecureFiles.writeAtomic(f, previous) }
+      }
+      throw error
+    }
   }
 
   /// Tries each envelope copy; one unlock call is one attempt however many copies are tried.

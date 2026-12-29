@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
@@ -78,7 +79,14 @@ class VaultKeyManager(
      * Checks [pin] and returns the master key. A wrong PIN throws [WrongPinException]; while a
      * wait is running [LockedOutException] is thrown without checking or counting anything.
      */
-    fun unlock(pin: CharArray): ByteArray = exclusive { unlockLocked(pin) }
+    fun unlock(pin: CharArray): ByteArray = 
+        exclusive {
+            try {
+                unlockLocked(pin)
+            } finally {
+                lastOpened = null
+            }
+        }
 
     /**
      * Runs [block] only if [mk] is still the live master key, holding the vault lock so the
@@ -103,12 +111,25 @@ class VaultKeyManager(
     ) = exclusive {
         PinPolicy.check(newPin)?.let { throw WeakPinException(it) }
         val mk = unlockLocked(currentPin)
+        val current = lastOpened
+        lastOpened = null
         try {
-            writeEnvelope(newPin, mk)
+            // Both copies are rewritten one after the other, so the main one must hold the
+            // envelope that just opened. If it is damaged and could not be repaired, nothing
+            // is touched.
+            val stored = runCatching { envelopeFile.readBytes() }.getOrNull()
+            if (current == null || stored == null || !stored.contentEquals(current)) throw IOException("Envelope not repaired")
+            writeEnvelope(newPin, mk, current)
         } finally {
             mk.wipe()
         }
     }
+
+    /**
+     * Checks [pin] without opening anything (asked again before the PIN is changed). A wrong
+     * one counts and waits exactly like at the unlock screen.
+     */
+    fun verifyPin(pin: CharArray) = unlock(pin).wipe()
 
     /** Cryptographic erasure: after this no PIN can ever open the old vault. */
     fun destroy() = exclusive { destroyLocked() }
@@ -186,7 +207,6 @@ class VaultKeyManager(
      */
     private fun repairCopies(mk: ByteArray) {
         val good = lastOpened ?: return
-        lastOpened = null
         runCatching {
             if (!envelopeFile.exists() || !envelopeFile.readBytes().contentEquals(good)) SecureFiles.writeAtomic(envelopeFile, good)
             if (!backupFile.exists() || !backupFile.readBytes().contentEquals(good)) SecureFiles.writeAtomic(backupFile, good)
@@ -195,7 +215,7 @@ class VaultKeyManager(
         }
     }
 
-    // Bytes of the envelope copy that opened in the current unlock; used only by repairCopies.
+    // Bytes of the envelope copy that opened last, for repairCopies and changePin.
     private var lastOpened: ByteArray? = null
 
     /** Structurally valid envelope copies, primary first, duplicates removed. */
@@ -228,9 +248,11 @@ class VaultKeyManager(
             }
         }
 
+    /** [previous]: the envelope to go back to if a write fails. It must be one that opened. */
     private fun writeEnvelope(
         pin: CharArray,
         mk: ByteArray,
+        previous: ByteArray? = null,
     ) {
         val salt = Aead.randomBytes(Kdf.SALT_BYTES)
         val header = encodeHeader(params, salt)
@@ -239,8 +261,26 @@ class VaultKeyManager(
             val envelope = header + Aead.seal(kek, mk, header)
             // Backup first: if the app dies between the two writes, the primary still holds
             // the previous envelope and one of the two always opens (AC-50).
-            SecureFiles.writeAtomic(backupFile, envelope)
-            SecureFiles.writeAtomic(envelopeFile, envelope)
+            // The only way into every photo: prove the new envelope opens with this PIN before
+            // any file is replaced (the key is derived a second time, from the stored header).
+            val proof = openEnvelope(pin, listOf(envelope))
+            lastOpened = null
+            val opens = proof.contentEquals(mk)
+            proof.wipe()
+            if (!opens) throw IntegrityException("New envelope does not open")
+            try {
+                SecureFiles.writeAtomic(backupFile, envelope)
+                if (!backupFile.readBytes().contentEquals(envelope)) throw IOException("Envelope not stored")
+                SecureFiles.writeAtomic(envelopeFile, envelope)
+            } catch (e: IOException) {
+                // A failed PIN change leaves only the old PIN working, not both.
+                if (previous != null) {
+                    for (f in listOf(envelopeFile, backupFile)) {
+                        runCatching { if (!f.isFile || !f.readBytes().contentEquals(previous)) SecureFiles.writeAtomic(f, previous) }
+                    }
+                }
+                throw e
+            }
         } finally {
             kek.wipe()
         }

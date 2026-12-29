@@ -2,7 +2,7 @@
 // sheets to make, fill, rename and delete albums. Albums are labels only (src/albums.ts):
 // nothing on these screens can delete a photo. Removing a photo stays the 파기 button.
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -36,6 +36,7 @@ import {
   setCover,
   sortedAlbums,
 } from '../albums';
+import { keepOffset, keptOffset, startRow } from '../listMemory';
 import { t, tn } from '../i18n';
 import { C, F } from '../theme';
 import { Thumb } from '../thumb';
@@ -499,7 +500,7 @@ export function AlbumScreen({
   /** Open "Add photos" at once (right after the album was made). */
   startPicking?: boolean;
   onBack: () => void;
-  onOpen: (item: VaultItem) => void;
+  onOpen: (item: VaultItem, list: VaultItem[]) => void;
 }) {
   const { doc, loaded } = useAlbums();
   const album = doc.albums.find((a) => a.id === albumId) ?? null;
@@ -514,6 +515,11 @@ export function AlbumScreen({
   const cols = Math.max(3, Math.floor(width / 130));
   const size = (width - GAP * (cols - 1)) / cols;
 
+  // Back from a photo: start where the list was.
+  const listRef = useRef<FlatList<VaultItem>>(null);
+  const [startAt] = useState(() => keptOffset(albumId));
+  const settled = useRef(false);
+
   // The album is gone (deleted here): back to Home.
   useEffect(() => {
     if (loaded && !album) onBack();
@@ -524,11 +530,21 @@ export function AlbumScreen({
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FlatList
+        ref={listRef}
         key={cols}
         data={shown}
+        getItemLayout={(_, row) => ({ length: size, offset: top + 52 + (size + GAP) * row, index: row })}
+        initialScrollIndex={startRow(startAt, top + 52, size + GAP, Math.ceil(shown.length / cols))}
+        onContentSizeChange={() => {
+          if (settled.current || shown.length === 0) return;
+          settled.current = true;
+          if (startAt > 0) listRef.current?.scrollToOffset({ offset: startAt, animated: false });
+        }}
+        onScroll={(e) => keepOffset(albumId, e.nativeEvent.contentOffset.y)}
+        scrollEventThrottle={32}
         numColumns={cols}
         keyExtractor={(i) => i.id}
-        renderItem={({ item }) => <Thumb item={item} onPress={() => onOpen(item)} style={{ width: size, height: size }} />}
+        renderItem={({ item }) => <Thumb item={item} onPress={() => onOpen(item, shown)} style={{ width: size, height: size }} />}
         columnWrapperStyle={{ gap: GAP }}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={{ paddingTop: top + 52, paddingBottom: 60 }}

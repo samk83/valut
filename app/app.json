@@ -80,7 +80,11 @@
             "es",
             "de",
             "tr",
-            "ko"
+            "ko",
+            "fr",
+            "it",
+            "ar",
+            "nl"
           ]
         }
       ],
@@ -160,7 +164,11 @@
       "es": "./locales/es.json",
       "de": "./locales/de.json",
       "tr": "./locales/tr.json",
-      "ko": "./locales/ko.json"
+      "ko": "./locales/ko.json",
+      "fr": "./locales/fr.json",
+      "it": "./locales/it.json",
+      "ar": "./locales/ar.json",
+      "nl": "./locales/nl.json"
     }
   }
 }

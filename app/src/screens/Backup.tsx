@@ -1,13 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
-import { ReactNode, useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 
 import VaultCore, { BackupEvent, BackupStatus } from '../../modules/vault-core';
 import { autoBackup, backupErrorText, confirmOwner, pickFolder } from '../backup';
-import { t, tn } from '../i18n';
-import { C } from '../theme';
+import { month, t, tn } from '../i18n';
+import { C, F } from '../theme';
 import { Body, Bullet, Busy, Button, s, Title } from '../ui';
 
 /**
@@ -436,9 +436,10 @@ export function RestoreFlow({
   onDone,
   suspendAutoLock,
 }: {
-  mode: 'new' | 'existing';
+  /** 'check' only proves that the key opens the backup; nothing is restored. */
+  mode: 'new' | 'existing' | 'check';
   onCancel: () => void;
-  onReady?: (uri: string, key: string) => void;
+  onReady?: (uri: string, key: string, count: number) => void;
   onDone?: () => void;
   suspendAutoLock: (on: boolean) => void;
 }) {
@@ -467,16 +468,16 @@ export function RestoreFlow({
     }));
     setBusy(false);
     if (!r.ok) return setError(backupErrorText(r.error));
-    if (mode === 'new') onReady?.(uri, key);
+    if (mode !== 'existing') onReady?.(uri, key, r.count);
     else setRestoring(true);
   };
 
   return (
-    <Page onBack={onCancel} footer={<Button label={mode === 'new' ? t('backup.next') : t('backup.restoreStart')} disabled={!uri || clean(key).length < 52} onPress={check} />}>
+    <Page onBack={onCancel} footer={<Button label={mode === 'new' ? t('backup.next') : mode === 'check' ? t('forgot.check') : t('backup.restoreStart')} disabled={!uri || clean(key).length < 52} onPress={check} />}>
       <Text style={s.label}>{t('backup.restoreLabel')}</Text>
       <View style={{ height: 8 }} />
-      <Title>{t('backup.restoreTitle')}</Title>
-      <Body style={{ color: C.muted, marginBottom: 18 }}>{t('backup.restoreBody')}</Body>
+      <Title>{t(mode === 'check' ? 'forgot.check' : 'backup.restoreTitle')}</Title>
+      <Body style={{ color: C.muted, marginBottom: 18 }}>{t(mode === 'check' ? 'forgot.checkBody' : 'backup.restoreBody')}</Body>
       <Text style={[s.small, { marginBottom: 8 }]}>{t('backup.restoreStep1')}</Text>
       <Pressable
         accessibilityRole="button"
@@ -506,6 +507,150 @@ export function RestoreFlow({
       />
       {error && <Text style={[s.small, { color: C.danger, marginTop: 12 }]}>{error}</Text>}
       {busy && <Busy label={t('backup.checking')} />}
+    </Page>
+  );
+}
+
+function HelpStep({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: C.brass, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontFamily: F.bold, fontSize: 13, lineHeight: 16, color: C.brass }}>{n}</Text>
+      </View>
+      <Text style={[s.body, { flex: 1, paddingTop: 2 }]}>{children}</Text>
+    </View>
+  );
+}
+
+/** Reads every item of the backup (nothing is changed) and reports how many are really safe. */
+function Verifying({ uri, recoveryKey, onCancel, onDone }: { uri: string; recoveryKey: string; onCancel: () => void; onDone: (r: { safe: number; total: number }) => void }) {
+  useKeepAwake();
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  useBack(onCancel);
+  useEffect(() => {
+    let live = true;
+    const sub = VaultCore.onBackup((e) => {
+      if (e.phase === 'verify-progress') setProgress({ done: e.done, total: e.total });
+      if (e.phase === 'verify-done') done.current({ safe: e.safe, total: e.total });
+      if (e.phase === 'verify-error') setError(backupErrorText(e.error));
+    });
+    VaultCore.verifyBackup(uri, recoveryKey)
+      .then((started) => live && !started && setError(backupErrorText('FAILED')))
+      .catch(() => live && setError(backupErrorText('FAILED')));
+    return () => {
+      live = false;
+      sub.remove();
+      VaultCore.cancelVerify();
+    };
+  }, [uri, recoveryKey]);
+  return (
+    <Page onBack={onCancel}>
+      <Title>{t('forgot.check')}</Title>
+      {error ? (
+        <Body style={{ color: C.danger }}>{error}</Body>
+      ) : (
+        <>
+          <Body style={{ color: C.muted }}>{progress ? t('backup.restoringCount', { done: progress.done, total: progress.total }) : t('backup.checking')}</Body>
+          <Body style={{ color: C.muted, marginTop: 12 }}>{t('backup.restoringKeepOpen')}</Body>
+          <ActivityIndicator color={C.brass} style={{ marginTop: 24 }} />
+        </>
+      )}
+    </Page>
+  );
+}
+
+/**
+ * "Forgot your PIN?" on the unlock screen. Nobody can reset it, so the only way back is the
+ * encrypted backup, and that means deleting the app. That step is only described after the
+ * backup was read completely and holds everything on this phone; otherwise the user is told not to.
+ */
+export function ForgotHelp({ onClose, suspendAutoLock }: { onClose: () => void; suspendAutoLock: (on: boolean) => void }) {
+  const [backup, setBackup] = useState<BackupStatus | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [picked, setPicked] = useState<{ uri: string; key: string } | null>(null);
+  const [found, setFound] = useState<{ safe: number; total: number } | null>(null);
+  useEffect(() => {
+    VaultCore.backupStatus()
+      .then(setBackup)
+      .catch(() => setFailed(true));
+  }, []);
+  useBack(() => (checking ? setChecking(false) : onClose()));
+
+  if (checking) {
+    return (
+      <RestoreFlow
+        mode="check"
+        suspendAutoLock={suspendAutoLock}
+        onCancel={() => setChecking(false)}
+        onReady={(uri, key) => {
+          setFound(null);
+          setPicked({ uri, key });
+          setChecking(false);
+        }}
+      />
+    );
+  }
+  if (picked) {
+    return (
+      <Verifying
+        uri={picked.uri}
+        recoveryKey={picked.key}
+        onCancel={() => setPicked(null)}
+        onDone={(r) => {
+          setFound(r);
+          setPicked(null);
+        }}
+      />
+    );
+  }
+
+  const has = !!backup && backup.hasRecoveryKey && !!backup.folderName && backup.lastBackupAt > 0;
+  const last = new Date(backup?.lastBackupAt ?? 0);
+  // Only a backup that brings back everything on this phone is a reason to delete the app.
+  const proven = !!found && found.total > 0 && found.safe === found.total;
+  return (
+    <Page onBack={onClose} footer={has && !proven ? <Button label={t('forgot.check')} onPress={() => setChecking(true)} /> : <Button label={t('forgot.keepTrying')} kind="ghost" onPress={onClose} />}>
+      <Title>{t('forgot.title')}</Title>
+      <Body style={{ color: C.muted, marginBottom: 20 }}>{t('forgot.body')}</Body>
+      {has && (
+        <View style={{ gap: 14 }}>
+          <View style={[s.card, { gap: 4 }]}>
+            <Text style={[s.body, { fontFamily: F.bold }]}>{t('forgot.hasBackup')}</Text>
+            <Text style={s.small}>
+              {t('forgot.backupLine', {
+                folder: backup.folderName ?? '',
+                date: t('date.dayYear', { month: month(last.getMonth()), day: last.getDate(), year: last.getFullYear() }),
+              })}
+            </Text>
+            <Text style={s.small}>{t('forgot.after')}</Text>
+            {backup.lastError && <Text style={[s.small, { color: C.danger }]}>{`${t('backup.bannerProblem')}: ${backupErrorText(backup.lastError)}`}</Text>}
+          </View>
+          {proven ? (
+            <>
+              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                <Ionicons name="checkmark-circle" size={22} color={C.ok} />
+                <Text style={[s.body, { flex: 1, color: C.ok }]}>{tn('forgot.proven', found.safe)}</Text>
+              </View>
+              <HelpStep n={1}>{t('forgot.step1')}</HelpStep>
+              <HelpStep n={2}>{t('forgot.step2', { button: t('welcome.restore') })}</HelpStep>
+            </>
+          ) : (
+            <Body style={{ color: found ? C.danger : C.ivory }}>{found ? t('forgot.partial', { ok: found.safe, total: found.total }) : t('forgot.checkFirst')}</Body>
+          )}
+        </View>
+      )}
+      {((backup && !has) || failed) && (
+        <View style={{ gap: 6, padding: 16, borderRadius: 16, backgroundColor: '#1A1410', borderWidth: 1, borderColor: '#4A3420' }}>
+          <Text style={{ fontFamily: F.title, fontSize: 18, color: '#F0B98A' }}>{t('forgot.noBackup')}</Text>
+          <Text style={[s.small, { color: '#D4C4B5' }]}>{t('forgot.noBackupBody')}</Text>
+        </View>
+      )}
     </Page>
   );
 }

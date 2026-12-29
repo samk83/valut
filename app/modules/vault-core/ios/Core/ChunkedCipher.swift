@@ -144,11 +144,17 @@ enum ChunkedCipher {
   final class Reader {
     private let fd: Int32
     private let header: [UInt8]
-    private let fileKey: [UInt8]
+    private var fileKey: [UInt8]
     private let fileId: [UInt8]
     private let length: Int64
     let chunkSize: Int
     let chunkCount: Int
+
+    /// Size of the decrypted content.
+    var plaintextBytes: Int64 { length - Int64(headerBytes) - Int64(chunkCount) * Int64(tagBytes) }
+
+    /// Forgets the key; every later read fails.
+    func wipe() { fileKey.wipe() }
 
     init(url: URL, fileKey: [UInt8], fileId: [UInt8]) throws {
       self.fileKey = fileKey
