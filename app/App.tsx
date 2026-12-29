@@ -27,7 +27,7 @@ import { clearThumbs } from './src/thumb';
 import { C } from './src/theme';
 import { t } from './src/i18n';
 import { Busy, READABLE_WIDTH } from './src/ui';
-import { VaultOpen, vaultOpenWanted } from './src/VaultOpen';
+import { VaultOpen, vaultOpenWanted, VaultPreload } from './src/VaultOpen';
 
 type Route =
   | { name: 'loading' }
@@ -220,6 +220,7 @@ export default function App() {
       screen = (
         <DeviceGate>
           <Unlock key={route.remaining} remaining={route.remaining} lockedForMs={route.lockedForMs} onUnlocked={afterUnlock} onNoVault={toLocked} />
+          <VaultPreload />
         </DeviceGate>
       );
       break;
