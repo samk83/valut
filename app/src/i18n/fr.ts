@@ -531,6 +531,7 @@ const fr: Pack = {
   'forgot.keepTrying': "Continuer à essayer",
   'forgot.noBackup': "Aucune sauvegarde trouvée",
   'forgot.noBackupBody': "Ne supprimez pas l’app : vos photos seraient perdues définitivement. Essayez les codes PIN ou schémas que vous avez déjà utilisés.",
+  'forgot.partial': "Seuls {ok} éléments sur {total} de ce téléphone sont en sécurité dans cette sauvegarde. Ne supprimez pas l’app : le reste serait perdu définitivement.",
   'forgot.proven': { one: "La clé ouvre la sauvegarde. {n} élément peut être restauré.", other: "La clé ouvre la sauvegarde. {n} éléments peuvent être restaurés." },
 };
 

@@ -569,6 +569,7 @@ const id: Pack = {
   'forgot.keepTrying': "Terus mencoba",
   'forgot.noBackup': "Cadangan tidak ditemukan",
   'forgot.noBackupBody': "Jangan hapus aplikasi: foto Anda akan hilang selamanya. Coba PIN atau pola yang pernah Anda pakai.",
+  'forgot.partial': "Hanya {ok} dari {total} item di ponsel ini yang aman di cadangan ini. Jangan hapus aplikasi: sisanya akan hilang selamanya.",
   'forgot.proven': { other: "Kunci dapat membuka cadangan. {n} item bisa dipulihkan." },
 };
 

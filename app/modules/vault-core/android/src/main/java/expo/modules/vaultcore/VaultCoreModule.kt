@@ -338,6 +338,9 @@ class VaultCoreModule : Module() {
 
       Function("closeVideo") { clearPlayback() }
 
+      /** Closes this video only, for one that opened after its screen was left. */
+      Function("closeVideoAt") { uri: String -> Uri.parse(uri).path?.let { p -> File(p).takeIf { it.parentFile == playDir }?.delete() } }
+
       AsyncFunction("delete") { id: String -> vault.delete(id) }
 
       // Albums (owner decision 2026-11-25): labels only, the app owns the JSON. Same API on iPhone.
@@ -379,6 +382,10 @@ class VaultCoreModule : Module() {
       AsyncFunction("dismissRestore") { backup.dismissRestore() }
 
       AsyncFunction("checkBackup") { uri: String, key: String -> backup.check(uri, key) }
+
+      AsyncFunction("verifyBackup") { uri: String, key: String -> backup.verify(uri, key) }
+
+      Function("cancelVerify") { backup.cancelVerify() }
 
       AsyncFunction("restoreBackup") { uri: String, key: String -> backup.restore(uri, key) }
 

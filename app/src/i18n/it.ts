@@ -531,6 +531,7 @@ const it: Pack = {
   'forgot.keepTrying': "Continua a provare",
   'forgot.noBackup': "Nessun backup trovato",
   'forgot.noBackupBody': "Non eliminare l’app: perderesti le foto per sempre. Prova i PIN o le sequenze che hai usato in passato.",
+  'forgot.partial': "Solo {ok} dei {total} elementi su questo telefono sono al sicuro in questo backup. Non eliminare l’app: il resto andrebbe perso per sempre.",
   'forgot.proven': { one: "La chiave apre il backup. È possibile ripristinare {n} elemento.", other: "La chiave apre il backup. È possibile ripristinare {n} elementi." },
 };
 

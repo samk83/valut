@@ -568,6 +568,7 @@ const tr: Pack = {
   'forgot.keepTrying': "Denemeye devam et",
   'forgot.noBackup': "Yedek bulunamadı",
   'forgot.noBackupBody': "Uygulamayı silme: fotoğrafların kalıcı olarak kaybolur. Daha önce kullandığın PIN'leri veya desenleri dene.",
+  'forgot.partial': "Bu telefondaki {total} öğeden yalnızca {ok} tanesi bu yedekte güvende. Uygulamayı silme: kalanlar sonsuza dek kaybolur.",
   'forgot.proven': { one: "Anahtar yedeği açıyor. {n} öğe geri yüklenebilir.", other: "Anahtar yedeği açıyor. {n} öğe geri yüklenebilir." },
 };
 

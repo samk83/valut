@@ -35,6 +35,15 @@ final class VaultVideoTransport: VideoAssetTransportProvider {
     old?.loader.stream.close()
   }
 
+  /// Closes [address] if it is still the open one; a newer video stays open.
+  func close(only address: String) {
+    lock.lock()
+    let old = current?.url.absoluteString == address ? current : nil
+    if old != nil { current = nil }
+    lock.unlock()
+    old?.loader.stream.close()
+  }
+
   func makeLoadPlan(for source: VideoAssetSourceDescriptor) -> VideoAssetLoadPlan? {
     guard source.url.scheme == Self.scheme else { return nil }
     lock.lock()

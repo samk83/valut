@@ -165,6 +165,44 @@ internal class BackupBridge(
     }
   }
 
+  @Volatile private var verifyCancelled = false
+
+  /**
+   * Reads the whole backup in the background and counts what it can bring back of the items on
+   * this phone; progress and the result arrive as events. Works while the vault is locked.
+   */
+  fun verify(
+    treeUri: String,
+    keyText: String,
+  ): Boolean {
+    val rk = runCatching { RecoveryKey.parse(keyText) }.getOrNull() ?: return false
+    synchronized(lock) {
+      if (running?.isAlive == true) return false
+      verifyCancelled = false
+      running =
+        Thread({
+          try {
+            val folder = SafBackupFolder.open(context().contentResolver, Uri.parse(treeUri), create = false)
+            val check =
+              vault().verifyBackup(folder, rk, { verifyCancelled }) { done, total ->
+                emit(mapOf("phase" to "verify-progress", "done" to done, "total" to total))
+              }
+            if (check != null) emit(mapOf("phase" to "verify-done", "safe" to check.safe, "total" to check.total))
+          } catch (e: Exception) {
+            emit(mapOf("phase" to "verify-error", "error" to errorCode(e)))
+          } finally {
+            rk.fill(0)
+          }
+        }, "vault-verify").also { it.start() }
+      return true
+    }
+  }
+
+  /** The user left the check: stop after the item being read. */
+  fun cancelVerify() {
+    verifyCancelled = true
+  }
+
   /** Restores in the background; progress and the result arrive as events. */
   fun restore(
     treeUri: String,

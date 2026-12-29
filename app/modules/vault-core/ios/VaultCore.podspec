@@ -18,7 +18,7 @@ Pod::Spec.new do |s|
 
   # Only the app sources: Package.swift, Tests/, Tools/ and LinuxShims/ exist for running the
   # core's unit tests off a Mac and are never part of the app.
-  s.source_files = 'VaultCoreModule.swift', 'StoreModule.swift', 'IOSHardwareKey.swift', 'PhotoReader.swift', 'VideoStreaming.swift', 'Core/*.swift'
+  s.source_files = 'VaultCoreModule.swift', 'StoreModule.swift', 'IOSHardwareKey.swift', 'PhotoReader.swift', 'VideoStreaming.swift', 'PrivacyCover.swift', 'Core/*.swift'
 
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',

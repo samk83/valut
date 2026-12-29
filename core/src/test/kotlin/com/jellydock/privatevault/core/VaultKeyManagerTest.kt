@@ -394,6 +394,7 @@ class VaultKeyManagerTest {
         key.delete()
         File(key, "x").apply { parentFile.mkdirs() }.writeText("x")
         assertFailsWith<java.io.IOException> { m.changePin(pin("482915"), pin("73920184")) }
+        assertContentEquals(old, File(dir, "vault.key.bak").readBytes())
         key.deleteRecursively()
         key.writeBytes(old)
         assertContentEquals(mk, m.unlock(pin("482915")))

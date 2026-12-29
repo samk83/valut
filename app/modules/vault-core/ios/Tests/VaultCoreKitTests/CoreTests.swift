@@ -404,6 +404,20 @@ final class VaultTests: XCTestCase {
     XCTAssertEqual(try v.list().count, 0)
   }
 
+  func testPinChangeTouchesNothingWhenTheMainCopyCannotBeRepaired() throws {
+    let v = try vault()
+    try v.create(pin: pin)
+    let key = root.appendingPathComponent("vault.key"), bak = root.appendingPathComponent("vault.key.bak")
+    let good = try SecureFiles.readBytes(key)
+    // Unreadable and not replaceable: a folder with content is in its place.
+    try FileManager.default.removeItem(at: key)
+    try FileManager.default.createDirectory(at: key.appendingPathComponent("x"), withIntermediateDirectories: true)
+    XCTAssertThrowsError(try v.changePin(current: pin, new: Array("97531".utf8)))
+    XCTAssertEqual(try SecureFiles.readBytes(bak), good)
+    v.lock()
+    try v.unlock(pin: pin)
+  }
+
   func testChangePin() throws {
     let v = try vault()
     try v.create(pin: pin)

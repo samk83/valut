@@ -142,7 +142,8 @@ export function PhotoViewer({
   const pager = useRef<FlatList<VaultItem>>(null);
   const [rotation, setRotation] = useState(0);
   const [info, setInfo] = useState(false);
-  const [confirm, setConfirm] = useState(false);
+  // The photo on screen when Destroy was tapped: a swipe still settling must not change it.
+  const [doomed, setDoomed] = useState<VaultItem | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   // Text in the photo, read on this phone (photo search). Opened from a search: shown at once.
   const [showText, setShowText] = useState(!!highlight?.trim() && VaultCore.canRead);
@@ -288,9 +289,9 @@ export function PhotoViewer({
         <ToolButton icon="sync-outline" label={t('viewer.rotate')} onPress={() => setRotation((r) => (r + 90) % 360)} />
         {VaultCore.canRead && <ToolButton icon="text-outline" label={t('viewer.text')} active={showText} onPress={() => setShowText((v) => !v)} />}
         <ToolButton icon="information-circle-outline" label={t('viewer.info')} active={info} onPress={() => setInfo((v) => !v)} />
-        <ToolButton icon="trash-outline" label={t('viewer.destroy')} color={C.danger} onPress={() => setConfirm(true)} />
+        <ToolButton icon="trash-outline" label={t('viewer.destroy')} color={C.danger} onPress={() => setDoomed(item)} />
       </View>
-      <DestroySheet item={item} visible={confirm} onCancel={() => setConfirm(false)} onDone={() => onDeleted(item.id)} />
+      <DestroySheet item={doomed ?? item} visible={!!doomed} onCancel={() => setDoomed(null)} onDone={() => doomed && onDeleted(doomed.id)} />
     </View>
   );
 }
@@ -310,8 +311,15 @@ export function VideoPlayer({ item, onClose, onDeleted }: { item: VaultItem; onC
     p.loop = false;
   });
   useEffect(() => {
-    VaultCore.openVideo(item.id).then(setUri).catch(() => setError(true));
-    return () => VaultCore.closeVideo();
+    let live = true;
+    VaultCore.openVideo(item.id)
+      // Left before it opened: close it now, or its key would stay in memory until the lock.
+      .then((u) => (live ? setUri(u) : VaultCore.closeVideoAt(u)))
+      .catch(() => live && setError(true));
+    return () => {
+      live = false;
+      VaultCore.closeVideo();
+    };
   }, [item]);
   useEffect(() => {
     if (uri) player.play();

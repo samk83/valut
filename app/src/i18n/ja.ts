@@ -553,6 +553,7 @@ const ja: Pack = {
   'forgot.keepTrying': "もう一度試す",
   'forgot.noBackup': "バックアップが見つかりません",
   'forgot.noBackupBody': "アプリを削除しないでください。写真が完全に失われます。以前使ったPINやパターンを試してください。",
+  'forgot.partial': "このスマートフォンにある{total}件のうち、このバックアップで安全なのは{ok}件だけです。アプリを削除しないでください。残りは完全に失われます。",
   'forgot.proven': { other: "キーでバックアップを開けました。{n}件を復元できます。" },
 };
 

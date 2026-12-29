@@ -86,6 +86,25 @@ class BackupTest {
     }
 
     @Test
+    fun `verify counts only the items the backup really brings back`() {
+        val (v, ids) = vaultWith(Aead.randomBytes(30_000), Aead.randomBytes(9_000))
+        val rk = v.createRecoveryKey()
+        v.backupTo(folder())
+        v.lock()
+        assertEquals(BackupCheck(2, 2), v.verifyBackup(folder(), rk))
+        assertEquals(null, v.verifyBackup(folder(), rk, { true }))
+        assertFailsWith<BackupKeyMismatchException> { v.verifyBackup(folder(), RecoveryKey.generate()) }
+        // A copy cut short still has its name in the folder, but does not count.
+        val file = tmp.walk().first { it.name == ids[0] + ".pvb" }
+        file.writeBytes(file.readBytes().dropLast(5_000).toByteArray())
+        assertEquals(BackupCheck(1, 2), v.verifyBackup(folder(), rk))
+        // Added after the backup.
+        v.unlock(pin("482915"))
+        v.importItem(byteArrayOf(1).inputStream(), photo)
+        assertEquals(BackupCheck(1, 3), v.verifyBackup(folder(), rk))
+    }
+
+    @Test
     fun `wrong recovery key or empty folder is refused and nothing is restored`() {
         val (old, _) = vaultWith(Aead.randomBytes(5000))
         old.createRecoveryKey()

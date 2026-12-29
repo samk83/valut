@@ -29,6 +29,7 @@ public final class VaultCoreModule: Module {
   // Set in OnCreate, before any function can be called.
   private var transfer: TransferBridge!
   private var backup: BackupBridge!
+  private var cover: PrivacyCover?
 
   private static let thumbPx: CGFloat = 360
 
@@ -53,6 +54,7 @@ public final class VaultCoreModule: Module {
         self?.sendEvent("onBackup", event)
       }
       VideoAssetTransportRegistry.registerProvider(VaultVideoTransport.shared)
+      self.cover = PrivacyCover { [weak self] in self?.vault?.isUnlocked ?? false }
       self.queue.sync { self.setUp() }
     }
 
@@ -257,6 +259,9 @@ public final class VaultCoreModule: Module {
 
     Function("closeVideo") { self.clearPlayback() }
 
+    /// Closes this video only, for one that opened after its screen was left.
+    Function("closeVideoAt") { (uri: String) in VaultVideoTransport.shared.close(only: uri) }
+
     // Encrypted backup + recovery key (owner decision 2026-11-12). Same API as Android.
     AsyncFunction("backupStatus") { () -> [String: Any] in try self.backup.status() }.runOnQueue(queue)
 
@@ -281,6 +286,10 @@ public final class VaultCoreModule: Module {
     AsyncFunction("dismissRestore") { self.backup.dismissRestore() }.runOnQueue(queue)
 
     AsyncFunction("checkBackup") { (uri: String, key: String) -> [String: Any] in self.backup.check(uri, key) }.runOnQueue(queue)
+
+    AsyncFunction("verifyBackup") { (uri: String, key: String) -> Bool in self.backup.verify(uri, key) }.runOnQueue(queue)
+
+    Function("cancelVerify") { self.backup.cancelVerify() }
 
     AsyncFunction("restoreBackup") { (uri: String, key: String) -> Bool in self.backup.restore(uri, key) }.runOnQueue(queue)
 

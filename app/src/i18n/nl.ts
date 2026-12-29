@@ -531,6 +531,7 @@ const nl: Pack = {
   'forgot.keepTrying': "Blijf proberen",
   'forgot.noBackup': "Geen back-up gevonden",
   'forgot.noBackupBody': "Verwijder de app niet: dan ben je je foto’s voorgoed kwijt. Probeer de pincodes of patronen die je eerder hebt gebruikt.",
+  'forgot.partial': "Slechts {ok} van de {total} onderdelen op deze telefoon zijn veilig in deze back-up. Verwijder de app niet: de rest ben je dan voorgoed kwijt.",
   'forgot.proven': { one: "De sleutel opent de back-up. {n} onderdeel kan worden teruggezet.", other: "De sleutel opent de back-up. {n} onderdelen kunnen worden teruggezet." },
 };
 

@@ -570,6 +570,7 @@ const de: Pack = {
   'forgot.keepTrying': "Weiter versuchen",
   'forgot.noBackup': "Kein Backup gefunden",
   'forgot.noBackupBody': "Lösche die App nicht: Deine Fotos wären endgültig verloren. Probiere PINs oder Muster, die du früher verwendet hast.",
+  'forgot.partial': "Nur {ok} von {total} Elementen auf diesem Telefon sind in diesem Backup sicher. Lösche die App nicht: Der Rest wäre für immer verloren.",
   'forgot.proven': { one: "Der Schlüssel öffnet das Backup. {n} Element kann wiederhergestellt werden.", other: "Der Schlüssel öffnet das Backup. {n} Elemente können wiederhergestellt werden." },
 };
 

@@ -555,6 +555,7 @@ const zh: Pack = {
   'forgot.keepTrying': "继续尝试",
   'forgot.noBackup': "没有找到备份",
   'forgot.noBackupBody': "不要删除应用，否则照片将永久丢失。请尝试你以前用过的 PIN 或图案。",
+  'forgot.partial': "这部手机上的 {total} 个项目中，只有 {ok} 个安全保存在此备份中。请不要删除应用：其余的将永久丢失。",
   'forgot.proven': { other: "密钥可以打开备份。可恢复 {n} 个项目。" },
 };
 

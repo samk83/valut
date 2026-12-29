@@ -125,8 +125,11 @@ export function Home({
   const loadedRef = useRef(false);
   const [backup, setBackup] = useState<BackupStatus | null>(null);
   const load = useCallback(async () => {
+    const epoch = lockEpoch();
     try {
       const list = await VaultCore.list();
+      // Locked meanwhile: this list must not stay in memory.
+      if (epoch !== lockEpoch()) return;
       itemsRef.current = list;
       loadedRef.current = true;
       keepItems(list);

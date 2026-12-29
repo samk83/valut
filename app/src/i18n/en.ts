@@ -580,6 +580,7 @@ const en = {
   'forgot.keepTrying': "Keep trying",
   'forgot.noBackup': "No backup was found",
   'forgot.noBackupBody': "Don’t delete the app: your photos would be lost for good. Try the PINs or patterns you have used before.",
+  'forgot.partial': "Only {ok} of the {total} items on this phone are safe in this backup. Don’t delete the app: the rest would be lost for good.",
   'forgot.proven': { one: "The key opens the backup. {n} item can be restored.", other: "The key opens the backup. {n} items can be restored." },
 } as const;
 

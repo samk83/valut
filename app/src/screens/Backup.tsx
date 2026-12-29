@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { useKeepAwake } from 'expo-keep-awake';
-import { ReactNode, useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, BackHandler, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 
 import VaultCore, { BackupEvent, BackupStatus } from '../../modules/vault-core';
 import { autoBackup, backupErrorText, confirmOwner, pickFolder } from '../backup';
@@ -522,16 +522,59 @@ function HelpStep({ n, children }: { n: number; children: ReactNode }) {
   );
 }
 
+/** Reads every item of the backup (nothing is changed) and reports how many are really safe. */
+function Verifying({ uri, recoveryKey, onCancel, onDone }: { uri: string; recoveryKey: string; onCancel: () => void; onDone: (r: { safe: number; total: number }) => void }) {
+  useKeepAwake();
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const done = useRef(onDone);
+  useEffect(() => {
+    done.current = onDone;
+  });
+  useBack(onCancel);
+  useEffect(() => {
+    let live = true;
+    const sub = VaultCore.onBackup((e) => {
+      if (e.phase === 'verify-progress') setProgress({ done: e.done, total: e.total });
+      if (e.phase === 'verify-done') done.current({ safe: e.safe, total: e.total });
+      if (e.phase === 'verify-error') setError(backupErrorText(e.error));
+    });
+    VaultCore.verifyBackup(uri, recoveryKey)
+      .then((started) => live && !started && setError(backupErrorText('FAILED')))
+      .catch(() => live && setError(backupErrorText('FAILED')));
+    return () => {
+      live = false;
+      sub.remove();
+      VaultCore.cancelVerify();
+    };
+  }, [uri, recoveryKey]);
+  return (
+    <Page onBack={onCancel}>
+      <Title>{t('forgot.check')}</Title>
+      {error ? (
+        <Body style={{ color: C.danger }}>{error}</Body>
+      ) : (
+        <>
+          <Body style={{ color: C.muted }}>{progress ? t('backup.restoringCount', { done: progress.done, total: progress.total }) : t('backup.checking')}</Body>
+          <Body style={{ color: C.muted, marginTop: 12 }}>{t('backup.restoringKeepOpen')}</Body>
+          <ActivityIndicator color={C.brass} style={{ marginTop: 24 }} />
+        </>
+      )}
+    </Page>
+  );
+}
+
 /**
  * "Forgot your PIN?" on the unlock screen. Nobody can reset it, so the only way back is the
  * encrypted backup, and that means deleting the app. That step is only described after the
- * backup and the recovery key were proven to work; without a backup the user is told not to.
+ * backup was read completely and holds everything on this phone; otherwise the user is told not to.
  */
 export function ForgotHelp({ onClose, suspendAutoLock }: { onClose: () => void; suspendAutoLock: (on: boolean) => void }) {
   const [backup, setBackup] = useState<BackupStatus | null>(null);
   const [failed, setFailed] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [count, setCount] = useState<number | null>(null);
+  const [picked, setPicked] = useState<{ uri: string; key: string } | null>(null);
+  const [found, setFound] = useState<{ safe: number; total: number } | null>(null);
   useEffect(() => {
     VaultCore.backupStatus()
       .then(setBackup)
@@ -545,9 +588,23 @@ export function ForgotHelp({ onClose, suspendAutoLock }: { onClose: () => void; 
         mode="check"
         suspendAutoLock={suspendAutoLock}
         onCancel={() => setChecking(false)}
-        onReady={(_uri, _key, n) => {
-          setCount(n);
+        onReady={(uri, key) => {
+          setFound(null);
+          setPicked({ uri, key });
           setChecking(false);
+        }}
+      />
+    );
+  }
+  if (picked) {
+    return (
+      <Verifying
+        uri={picked.uri}
+        recoveryKey={picked.key}
+        onCancel={() => setPicked(null)}
+        onDone={(r) => {
+          setFound(r);
+          setPicked(null);
         }}
       />
     );
@@ -555,8 +612,8 @@ export function ForgotHelp({ onClose, suspendAutoLock }: { onClose: () => void; 
 
   const has = !!backup && backup.hasRecoveryKey && !!backup.folderName && backup.lastBackupAt > 0;
   const last = new Date(backup?.lastBackupAt ?? 0);
-  // A backup of nothing is no way back either.
-  const proven = count !== null && count > 0;
+  // Only a backup that brings back everything on this phone is a reason to delete the app.
+  const proven = !!found && found.total > 0 && found.safe === found.total;
   return (
     <Page onBack={onClose} footer={has && !proven ? <Button label={t('forgot.check')} onPress={() => setChecking(true)} /> : <Button label={t('forgot.keepTrying')} kind="ghost" onPress={onClose} />}>
       <Title>{t('forgot.title')}</Title>
@@ -572,18 +629,19 @@ export function ForgotHelp({ onClose, suspendAutoLock }: { onClose: () => void; 
               })}
             </Text>
             <Text style={s.small}>{t('forgot.after')}</Text>
+            {backup.lastError && <Text style={[s.small, { color: C.danger }]}>{`${t('backup.bannerProblem')}: ${backupErrorText(backup.lastError)}`}</Text>}
           </View>
           {proven ? (
             <>
               <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                 <Ionicons name="checkmark-circle" size={22} color={C.ok} />
-                <Text style={[s.body, { flex: 1, color: C.ok }]}>{tn('forgot.proven', count)}</Text>
+                <Text style={[s.body, { flex: 1, color: C.ok }]}>{tn('forgot.proven', found.safe)}</Text>
               </View>
               <HelpStep n={1}>{t('forgot.step1')}</HelpStep>
               <HelpStep n={2}>{t('forgot.step2', { button: t('welcome.restore') })}</HelpStep>
             </>
           ) : (
-            <Body style={{ color: count === 0 ? C.danger : C.ivory }}>{count === 0 ? tn('forgot.proven', 0) : t('forgot.checkFirst')}</Body>
+            <Body style={{ color: found ? C.danger : C.ivory }}>{found ? t('forgot.partial', { ok: found.safe, total: found.total }) : t('forgot.checkFirst')}</Body>
           )}
         </View>
       )}

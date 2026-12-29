@@ -26,7 +26,7 @@ final class VaultKeyManager {
   private let params: Argon2Params
   private let lastAttempt: LockoutRecord
 
-  // Bytes of the envelope copy that opened in the current unlock; used only by repairCopies.
+  // Bytes of the envelope copy that opened last, for repairCopies and changePin.
   private var lastOpened: [UInt8]?
 
   init(envelopeFile: URL, counter: AttemptCounter, hardwareKey: HardwareKey, params: Argon2Params,
@@ -85,7 +85,10 @@ final class VaultKeyManager {
 
   /// Checks [pin] and returns the master key. While a wait runs, .lockedOut is thrown unchecked.
   func unlock(pin: [UInt8]) throws -> [UInt8] {
-    try exclusive { try unlockLocked(pin) }
+    try exclusive {
+      defer { lastOpened = nil }
+      return try unlockLocked(pin)
+    }
   }
 
   /// Runs [block] only if [mk] is still the live master key, holding the vault lock.
@@ -104,7 +107,12 @@ final class VaultKeyManager {
       if let r = PinPolicy.check(newPin) { throw VaultError.weakPin(r) }
       var mk = try unlockLocked(current)
       defer { mk.wipe() }
-      try writeEnvelope(pin: newPin, mk: mk)
+      let current = lastOpened
+      lastOpened = nil
+      // Both copies are rewritten one after the other, so the main one must hold the envelope
+      // that just opened. If it is damaged and could not be repaired, nothing is touched.
+      guard let current, (try? SecureFiles.readBytes(envelopeFile)) == current else { throw VaultError.io("Envelope not repaired") }
+      try writeEnvelope(pin: newPin, mk: mk, replacing: current)
     }
   }
 
@@ -176,7 +184,6 @@ final class VaultKeyManager {
   /// After a successful unlock, rewrite a missing or damaged copy (SPEC AC-50).
   private func repairCopies(_ mk: [UInt8]) {
     guard let good = lastOpened else { return }
-    lastOpened = nil
     if (try? SecureFiles.readBytes(envelopeFile)) != good { try? SecureFiles.writeAtomic(envelopeFile, good) }
     if (try? SecureFiles.readBytes(backupFile)) != good { try? SecureFiles.writeAtomic(backupFile, good) }
     let check = keyCheck(mk)
@@ -224,7 +231,8 @@ final class VaultKeyManager {
     return try block()
   }
 
-  private func writeEnvelope(pin: [UInt8], mk: [UInt8]) throws {
+  /// [previous]: the envelope to go back to if a write fails. It must be one that opened.
+  private func writeEnvelope(pin: [UInt8], mk: [UInt8], replacing previous: [UInt8]? = nil) throws {
     let salt = Primitives.randomBytes(Kdf.saltBytes)
     let header = encodeHeader(params, salt)
     var kek = try deriveKek(pin: pin, salt: salt, params: params)
@@ -237,7 +245,6 @@ final class VaultKeyManager {
     lastOpened = nil
     defer { proof.wipe() }
     guard Primitives.equal(proof, mk) else { throw VaultError.integrity("New envelope does not open") }
-    let previous = try? SecureFiles.readBytes(envelopeFile)
     do {
       // Backup first: if the app dies between the two writes, one copy always opens.
       try SecureFiles.writeAtomic(backupFile, envelope)
@@ -245,7 +252,9 @@ final class VaultKeyManager {
       try SecureFiles.writeAtomic(envelopeFile, envelope)
     } catch {
       // A failed PIN change leaves only the old PIN working, not both.
-      if let previous { try? SecureFiles.writeAtomic(backupFile, previous) }
+      if let previous {
+        for f in [envelopeFile, backupFile] where (try? SecureFiles.readBytes(f)) != previous { try? SecureFiles.writeAtomic(f, previous) }
+      }
       throw error
     }
   }

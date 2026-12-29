@@ -172,6 +172,12 @@ struct BackupReport: Equatable {
   let total: Int
 }
 
+/// How many of the [total] items on this phone are complete in a backup ([safe]).
+struct BackupCheck: Equatable {
+  let safe: Int
+  let total: Int
+}
+
 struct RestoreReport: Equatable {
   let restored: Int
   let alreadyHere: Int

@@ -768,6 +768,51 @@ class Vault(
         }
     }
 
+    /**
+     * Counts the items on this phone that [folder] can really bring back: each one is read from
+     * the backup and decrypted completely, as a restore would. Works while locked and changes
+     * nothing. Stops early, returning null, when [cancelled] says so.
+     */
+    fun verifyBackup(
+        folder: BackupFolder,
+        recoveryKey: ByteArray,
+        cancelled: () -> Boolean = { false },
+        progress: (Int, Int) -> Unit = { _, _ -> },
+    ): BackupCheck? {
+        val bk = BackupFormat.backupKey(recoveryKey)
+        try {
+            checkBackupKey(folder, bk)
+            val names = folder.list().toSet()
+            val mine = items.listFiles().orEmpty().filter { isLiveItem(it) }.map { it.name }.sorted()
+            var safe = 0
+            mine.forEachIndexed { index, id ->
+                if (cancelled()) return null
+                val name = id + BackupFormat.EXT
+                if (name in names && runCatching { folder.openRead(name).use { checkBackupItem(id, it, bk) } }.isSuccess) safe++
+                progress(index + 1, mine.size)
+            }
+            return BackupCheck(safe, mine.size)
+        } finally {
+            bk.wipe()
+        }
+    }
+
+    private fun checkBackupItem(
+        id: String,
+        input: InputStream,
+        bk: ByteArray,
+    ) {
+        val idBytes = parseId(id)
+        val header = BackupFormat.readItemHeader(input, bk)
+        try {
+            if (!header.id.contentEquals(idBytes)) throw IntegrityException("Backup item name does not match its content")
+            decodeMeta(Aead.open(header.fileKey, header.sealedMeta, aad("meta", idBytes)))
+            ChunkedCipher.decrypt(input, NullOutput, header.fileKey, idBytes)
+        } finally {
+            header.fileKey.wipe()
+        }
+    }
+
     private fun clearBackupState() {
         File(root, "recovery.confirmed").delete()
         SecureFiles.shred(recoveryFile)

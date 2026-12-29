@@ -630,6 +630,34 @@ final class Vault {
     try checkBackupKey(folder, bk)
   }
 
+  /// Counts the items on this phone that [folder] can really bring back: each one is read from
+  /// the backup and decrypted completely, as a restore would. Works while locked and changes
+  /// nothing. Stops early, returning nil, when [cancelled] says so.
+  func verifyBackup(_ folder: BackupFolder, recoveryKey: [UInt8], cancelled: () -> Bool = { false },
+                    progress: (Int, Int) -> Void = { _, _ in }) throws -> BackupCheck? {
+    var bk = BackupFormat.backupKey(recoveryKey)
+    defer { bk.wipe() }
+    try Vault.checkBackupKey(folder, bk)
+    let names = Set(try folder.list())
+    let mine = SecureFiles.list(items).filter { isLiveItem($0) }.map { $0.lastPathComponent }.sorted()
+    var safe = 0
+    for (index, id) in mine.enumerated() {
+      if cancelled() { return nil }
+      if names.contains(id + BackupFormat.ext), (try? checkBackupItem(id, try folder.openRead(id + BackupFormat.ext), bk)) != nil { safe += 1 }
+      progress(index + 1, mine.count)
+    }
+    return BackupCheck(safe: safe, total: mine.count)
+  }
+
+  private func checkBackupItem(_ id: String, _ input: ByteSource, _ bk: [UInt8]) throws {
+    let idBytes = try Vault.parseId(id)
+    var header = try BackupFormat.readItemHeader(input, bk)
+    defer { header.fileKey.wipe() }
+    guard header.id == idBytes else { throw VaultError.integrity("Backup item name does not match its content") }
+    _ = try Vault.decodeMeta(try open(header.fileKey, header.sealedMeta, aad("meta", idBytes)))
+    _ = try ChunkedCipher.decrypt(input: input, output: NullSink(), fileKey: header.fileKey, fileId: idBytes)
+  }
+
   /// Number of items in the backup in [folder] (no key needed).
   static func backupItemCount(_ folder: BackupFolder) throws -> Int {
     try folder.list().filter { $0.hasSuffix(BackupFormat.ext) }.count

@@ -568,6 +568,7 @@ const es: Pack = {
   'forgot.keepTrying': "Seguir intentando",
   'forgot.noBackup': "No se encontró ninguna copia",
   'forgot.noBackupBody': "No elimines la app: perderías tus fotos para siempre. Prueba los PIN o patrones que usaste antes.",
+  'forgot.partial': "Solo {ok} de los {total} elementos de este teléfono están a salvo en esta copia. No elimines la app: el resto se perdería para siempre.",
   'forgot.proven': { one: "La clave abre la copia. Se puede restaurar {n} elemento.", other: "La clave abre la copia. Se pueden restaurar {n} elementos." },
 };
 

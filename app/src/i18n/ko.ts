@@ -553,6 +553,7 @@ const ko: Pack = {
   'forgot.keepTrying': "계속 시도하기",
   'forgot.noBackup': "백업을 찾지 못했습니다",
   'forgot.noBackupBody': "앱을 삭제하지 마세요. 사진을 영영 잃게 됩니다. 전에 쓰던 PIN이나 패턴을 시도해 보세요.",
+  'forgot.partial': "이 휴대폰의 {total}개 중 {ok}개만 이 백업에 안전하게 들어 있습니다. 앱을 삭제하지 마세요. 나머지는 영영 사라집니다.",
   'forgot.proven': { other: "키로 백업이 열립니다. {n}개를 복원할 수 있습니다." },
 };
 

@@ -570,6 +570,7 @@ const pt: Pack = {
   'forgot.keepTrying': "Continuar tentando",
   'forgot.noBackup': "Nenhum backup encontrado",
   'forgot.noBackupBody': "Não apague o app: suas fotos seriam perdidas para sempre. Tente os PINs ou padrões que você já usou.",
+  'forgot.partial': "Só {ok} dos {total} itens deste celular estão seguros neste backup. Não apague o app: o restante seria perdido para sempre.",
   'forgot.proven': { one: "A chave abre o backup. {n} item pode ser restaurado.", other: "A chave abre o backup. {n} itens podem ser restaurados." },
 };
 
