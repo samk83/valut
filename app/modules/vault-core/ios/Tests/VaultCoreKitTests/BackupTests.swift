@@ -256,6 +256,47 @@ final class BackupTests: XCTestCase {
     XCTAssertEqual(try bridge2.status()["folderName"] as? String, BackupBridge.subfolder)
   }
 
+  /// A capture that never reached the vault is in no backup: the check must not call it safe.
+  func testVerifyCountsCapturesWaitingOutsideTheVault() throws {
+    let v = try phone("old")
+    try v.create(pin: pin)
+    _ = try importBytes(v, Primitives.randomBytes(9000))
+    let keyText = RecoveryKey.format(try v.createRecoveryKey())
+    let picked = tmp.appendingPathComponent("picked", isDirectory: true)
+    let camera = tmp.appendingPathComponent("Camera", isDirectory: true)
+    for d in [picked, camera] { try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true) }
+    let inbox = PendingImports(dir: tmp.appendingPathComponent("pending"))
+    var last: [String: Any] = [:]
+    let done = DispatchSemaphore(value: 0)
+    let bridge = BackupBridge(vault: { v }, stateDir: tmp.appendingPathComponent("state"), unsaved: { inbox.unsavedCount(camera: camera) }) { e in
+      last = e
+      if let phase = e["phase"] as? String, phase.hasSuffix("-done") || phase.hasSuffix("-error") { done.signal() }
+    }
+    func verify() throws -> [Int?] {
+      // The previous run may still be finishing just after its last event.
+      let limit = Date().addingTimeInterval(10)
+      while !bridge.verify(picked.absoluteString, keyText) {
+        guard Date() < limit else { XCTFail("verify did not start"); return [] }
+        usleep(10_000)
+      }
+      XCTAssertEqual(done.wait(timeout: .now() + 30), .success)
+      XCTAssertEqual(last["phase"] as? String, "verify-done")
+      return [last["safe"] as? Int, last["total"] as? Int]
+    }
+    XCTAssertEqual(bridge.setFolder(picked.absoluteString)["ok"] as? Bool, true)
+    XCTAssertTrue(bridge.backupNow())
+    XCTAssertEqual(done.wait(timeout: .now() + 30), .success)
+    v.lock()
+    XCTAssertEqual(try verify(), [1, 1])
+
+    let shot = camera.appendingPathComponent("a.jpg")
+    try Data([1, 2, 3]).write(to: shot)
+    try Data().write(to: camera.appendingPathComponent("empty.jpg"))
+    XCTAssertEqual(try verify(), [1, 2]) // left in the camera folder
+    _ = try inbox.stash(shot, kind: .PHOTO)
+    XCTAssertEqual(try verify(), [1, 2]) // waiting in the inbox
+  }
+
   /// The development build ("PVV Dev") must never use the real app's backup folder, even when
   /// the same folder (or the real backup folder itself) is picked in both apps.
   func testDevBuildNeverUsesTheRealBackupFolder() throws {

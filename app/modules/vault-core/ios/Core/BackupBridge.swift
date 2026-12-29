@@ -16,6 +16,7 @@ final class BackupBridge {
 
   private let vault: () throws -> Vault
   private let stateDir: URL
+  private let unsaved: () -> Int
   private let emit: ([String: Any]) -> Void
   private let queue = DispatchQueue(label: "com.jellydock.privatevault.backup", qos: .utility)
   private let lock = NSLock()
@@ -23,9 +24,11 @@ final class BackupBridge {
   private var backingUp = false
   private var again = false
 
-  init(vault: @escaping () throws -> Vault, stateDir: URL, emit: @escaping ([String: Any]) -> Void) {
+  /// [unsaved]: camera captures on this phone that never reached the vault, so no backup has them.
+  init(vault: @escaping () throws -> Vault, stateDir: URL, unsaved: @escaping () -> Int = { 0 }, emit: @escaping ([String: Any]) -> Void) {
     self.vault = vault
     self.stateDir = stateDir
+    self.unsaved = unsaved
     self.emit = emit
   }
 
@@ -167,7 +170,7 @@ final class BackupBridge {
             self.emit(["phase": "verify-progress", "done": done, "total": total])
           }
         }
-        if let check { self.emit(["phase": "verify-done", "safe": check.safe, "total": check.total]) }
+        if let check { self.emit(["phase": "verify-done", "safe": check.safe, "total": check.total + self.unsaved()]) }
       } catch {
         self.emit(["phase": "verify-error", "error": BackupBridge.code(error)])
       }
