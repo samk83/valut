@@ -1,25 +1,31 @@
 import { getLocales } from 'expo-localization';
 
+import ar from './ar';
 import de from './de';
 import en from './en';
 import es from './es';
+import fr from './fr';
 import hi from './hi';
 import id from './id';
+import it from './it';
 import ja from './ja';
 import ko from './ko';
+import nl from './nl';
+import { pluralCategory, pluralForm, type PluralForms } from './plural';
 import pt from './pt';
 import ru from './ru';
 import tr from './tr';
 import zh from './zh';
 
 export type Key = keyof typeof en;
-export type PluralForms = { one?: string; few?: string; many?: string; other: string };
 /** A language pack: every English key, each a string or (where English has one) a plural entry. */
 export type Pack = { [K in Key]: (typeof en)[K] extends string ? string : PluralForms };
 
 // The top 10 countries by smartphone users (China, India, USA, Indonesia, Brazil, Russia,
-// Japan, Mexico, Germany, Turkey) plus Korean. English is the fallback.
-export const PACKS: Record<string, Pack> = { en, zh, hi, id, pt, ru, ja, es, de, tr, ko };
+// Japan, Mexico, Germany, Turkey) plus Korean, and the other languages with their own App Store
+// page (French, Italian, Arabic, Dutch). Arabic text runs right to left inside the same left to
+// right screens (supportsRTL is off, so the keypad and pattern never mirror). English is the fallback.
+export const PACKS: Record<string, Pack> = { en, zh, hi, id, pt, ru, ja, es, de, tr, ko, fr, it, ar, nl };
 export const LANGUAGES = Object.keys(PACKS);
 
 /** First of the device's preferred languages that has a pack, else English. Fixed for the session. */
@@ -48,12 +54,12 @@ export const lang = detect();
 const pack = PACKS[lang];
 
 /**
- * Letter spacing breaks joined Devanagari letters, and CSS-style uppercase gets the Turkish
+ * Letter spacing breaks joined Devanagari and Arabic letters, and CSS-style uppercase gets the Turkish
  * dotted I wrong, so those languages get plain labels.
  */
-const plainLabels = lang === 'hi' || lang === 'tr';
+const plainLabels = lang === 'hi' || lang === 'ar' || lang === 'tr';
 export const UPPERCASE = plainLabels ? ('none' as const) : ('uppercase' as const);
-export const spacing = (n: number) => (lang === 'hi' ? 0 : n);
+export const spacing = (n: number) => (lang === 'hi' || lang === 'ar' ? 0 : n);
 
 type Vars = Record<string, string | number>;
 
@@ -65,39 +71,11 @@ export function t(key: Key, vars?: Vars): string {
   return fill(typeof v === 'string' ? v : v.other, vars);
 }
 
-/** Plural category of [n] in [language] (CLDR rules, integers only). */
-export function pluralCategory(n: number, language: string = lang): 'one' | 'few' | 'many' | 'other' {
-  const abs = Math.abs(Math.trunc(n));
-  switch (language) {
-    case 'ru': {
-      const m10 = abs % 10;
-      const m100 = abs % 100;
-      if (m10 === 1 && m100 !== 11) return 'one';
-      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'few';
-      return 'many';
-    }
-    case 'hi':
-      return abs === 0 || abs === 1 ? 'one' : 'other';
-    case 'pt':
-      // Brazilian Portuguese: 0 and 1 are singular.
-      return abs === 0 || abs === 1 ? 'one' : 'other';
-    case 'zh':
-    case 'ja':
-    case 'ko':
-    case 'id':
-      return 'other';
-    default:
-      return abs === 1 ? 'one' : 'other';
-  }
-}
-
 /** Plural-aware text: picks the form for [n] and fills {n} plus any other placeholders. */
 export function tn(key: Key, n: number, vars?: Vars): string {
   const v = pack[key] ?? en[key];
   const forms: PluralForms = typeof v === 'string' ? { other: v } : v;
-  const cat = pluralCategory(n);
-  const text = forms[cat] ?? (cat === 'few' || cat === 'many' ? forms.many ?? forms.other : forms.other);
-  return fill(text, { n, ...vars });
+  return fill(pluralForm(forms, pluralCategory(n, lang)), { n, ...vars });
 }
 
 /** Month name for a date, 0 = January. */

@@ -13,12 +13,12 @@ const load = (name) => {
   return mod.exports.default;
 };
 
-const NEEDS = { ru: ['one', 'few', 'many'], zh: [], ja: [], ko: [], id: [] };
+const NEEDS = { ru: ['one', 'few', 'many'], ar: ['one', 'two', 'few', 'many'], zh: [], ja: [], ko: [], id: [] };
 const holders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 const stars = (s) => (s.match(/\*\*/g) || []).length;
 
 const en = load('en');
-const langs = process.argv.slice(2).length ? process.argv.slice(2) : ['zh', 'hi', 'id', 'pt', 'ru', 'ja', 'es', 'de', 'tr', 'ko'];
+const langs = process.argv.slice(2).length ? process.argv.slice(2) : ['zh', 'hi', 'id', 'pt', 'ru', 'ja', 'es', 'de', 'tr', 'ko', 'fr', 'it', 'ar', 'nl'];
 let errors = 0;
 const err = (lang, msg) => {
   errors++;
@@ -57,9 +57,9 @@ for (const lang of langs) {
       for (const f of need) if (typeof v[f] !== 'string') err(lang, `${k} needs plural form "${f}"`);
       const want = holders(e.other);
       for (const [f, s] of Object.entries(v)) {
-        // A singular form may spell out the number instead of using {n}.
+        // A singular (or dual) form may spell out the number instead of using {n}.
         const got = holders(s);
-        if (got !== want && !(f === 'one' && got === want.split(',').filter((x) => x !== 'n').join(','))) err(lang, `${k}.${f} placeholders ${got} != ${want}`);
+        if (got !== want && !((f === 'one' || f === 'two') && got === want.split(',').filter((x) => x !== 'n').join(','))) err(lang, `${k}.${f} placeholders ${got} != ${want}`);
       }
     }
   }

@@ -1,0 +1,10 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Private Vision Vault",
+    "NSCameraUsageDescription": "يستخدم Private Vision Vault الكاميرا لالتقاط صور ومقاطع فيديو تُحفظ مباشرة في خزنتك المشفّرة.",
+    "NSMicrophoneUsageDescription": "يستخدم Private Vision Vault الميكروفون لتسجيل الصوت في مقاطع الفيديو التي تصوّرها بكاميرا الخزنة.",
+    "NSPhotoLibraryUsageDescription": "يتيح لك Private Vision Vault اختيار صور ومقاطع فيديو لنسخها إلى خزنتك المشفّرة. تبقى النسخ الأصلية في مكتبة الصور.",
+    "NSLocalNetworkUsageDescription": "يتصل Private Vision Vault مباشرة بهاتفك الآخر على شبكة Wi-Fi نفسها لنقل خزنتك المشفّرة. لا يمر أي شيء عبر الإنترنت.",
+    "NSFaceIDUsageDescription": "يستخدم Private Vision Vault ميزة Face ID كقفل أول قبل إدخال رمز PIN أو نمط الخزنة. لا يفتح Face ID وحده الخزنة أبدًا."
+  }
+}
