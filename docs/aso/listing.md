@@ -12,7 +12,7 @@
 
 **Promotional Text**:
 ```
-Hide photos and videos in a vault encrypted on your iPhone or iPad. No account, no cloud, no ads. 100 items free, unlimited with one lifetime payment.
+Hide photos and videos in a vault encrypted on your iPhone or iPad. No account, no cloud, no ads. New: pinch to zoom, PIN change and instant video playback.
 ```
 **Description**:
 ```
@@ -29,6 +29,8 @@ EVERYDAY USE
 • Take photos and videos with the in-app camera. They go straight into the vault, never into your photo library.
 • Locks the moment you leave the app and blurs its preview in the app switcher.
 • Sort photos into albums. Touch and hold, then drag to select many at once.
+• Pinch to zoom the gallery, and change your PIN or pattern any time in Settings.
+• On iPhone, videos play straight from the vault without a temporary copy.
 • Made for iPhone and iPad.
 
 NEW PHONE? BRING YOUR VAULT, FREE
@@ -59,17 +61,17 @@ PLEASE READ BEFORE YOU START
 
 ## ko
 
-**Name**: `Private Vault: 비밀앨범 사진·동영상 금고`  
-**Subtitle**: `사진숨기기·앨범 잠금·보안폴더`  
-**Keywords**: `사진잠금,사진숨김,비밀사진,비밀금고,시크릿,숨김,암호화,비밀번호,잠금앱,사진보관,보관함,프라이버시,갤러리,동영상숨기기,비공개,사생활,안전,pin,오프라인`
+**Name**: `비밀앨범 금고: 나만의 사진·동영상 보관함`  
+**Subtitle**: `사진숨기기·잠금 비밀 갤러리·보안폴더`  
+**Keywords**: `private,vault,사진잠금,사진숨김,비밀사진,비밀금고,시크릿,숨김,암호화,비밀번호,잠금앱,사진보관,프라이버시,동영상숨기기,비공개,사생활,안전,pin,오프라인`
 
 **Promotional Text**:
 ```
-사진과 동영상을 iPhone·iPad 안에서 암호화된 금고에 숨기세요. 계정·클라우드·광고 없음. 100개까지 무료, 한 번 결제로 평생 무제한.
+사진과 동영상을 iPhone·iPad 안에서 암호화된 금고에 숨기세요. 계정·클라우드·광고 없음. 새로워진 점: 확대·축소, PIN 변경, 동영상 바로 재생.
 ```
 **Description**:
 ```
-Private Vault는 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 금고에 보관합니다. 계정도, 클라우드도, 광고도 없습니다.
+이 앱은 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 금고에 보관합니다. 계정도, 클라우드도, 광고도 없습니다.
 
 잠금 화면이 아니라 진짜 암호화
 • 모든 사진·동영상을 이 기기 안에서 AES-256-GCM으로 암호화합니다.
@@ -82,6 +84,8 @@ Private Vault는 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 
 • 앱 안 카메라로 찍은 사진·동영상은 사진 앱에 저장되지 않고 바로 금고에 들어갑니다.
 • 앱을 벗어나는 순간 잠기고, 앱 전환 화면에서는 흐리게 가려집니다.
 • 앨범으로 정리하고, 길게 눌러 끌면 여러 장을 한 번에 고를 수 있습니다.
+• 갤러리는 두 손가락으로 확대·축소하고, PIN이나 패턴은 설정에서 언제든 바꿀 수 있습니다.
+• iPhone에서는 동영상을 임시 파일 없이 금고에서 바로 재생합니다.
 • iPhone과 iPad 모두 지원합니다.
 
 새 폰으로 그대로, 무료
@@ -112,17 +116,17 @@ Private Vault는 고른 사진과 동영상을 iPhone·iPad 안의 암호화된 
 
 ## ja
 
-**Name**: `Private Vault: 鍵付きアルバム・写真金庫`  
-**Subtitle**: `動画も隠せる秘密の写真保存`  
-**Keywords**: `シークレット,非表示,ロック,パスワード,プライベート,暗号化,ギャラリー,保護,画像,隠し,隠す,セキュリティ,オフライン,保管,カギ,プライバシー,アプリロック,隠しフォルダ,pin`
+**Name**: `鍵付きアルバム：自分だけの写真・動画保管庫`  
+**Subtitle**: `写真を隠す秘密の写真保存・金庫`  
+**Keywords**: `private,vault,シークレット,非表示,ロック,パスワード,プライベート,暗号化,ギャラリー,保護,画像,隠し,セキュリティ,オフライン,プライバシー,アプリロック,隠しフォルダ,pin`
 
 **Promotional Text**:
 ```
-秘密の幸せな瞬間を、あなただけに。写真と動画をiPhoneの中で暗号化して保管。アカウント・クラウド・広告なし。100件まで無料、1回の購入でずっと無制限。
+写真と動画をiPhone・iPadの中で暗号化して保管。アカウント・クラウド・広告なし。新機能：ピンチで拡大、PIN変更、動画をすぐ再生。
 ```
 **Description**:
 ```
-Private Vaultは、選んだ写真と動画をiPhone・iPadの中の暗号化された金庫に保管します。アカウントもクラウドも広告もありません。
+このアプリは、選んだ写真と動画をiPhone・iPadの中の暗号化された金庫に保管します。アカウントもクラウドも広告もありません。
 
 恋人との旅行、記念日、ふたりだけの写真。誰にも見せたくない、でも消したくない大切な瞬間を、あなたしか開けられない金庫にそっとしまっておけます。
 
@@ -137,6 +141,8 @@ Private Vaultは、選んだ写真と動画をiPhone・iPadの中の暗号化さ
 • アプリ内カメラで撮った写真・動画は写真アプリに保存されず、そのまま金庫に入ります。
 • アプリを離れた瞬間にロックし、アプリ切り替え画面ではぼかして隠します。
 • アルバムで整理でき、長押ししてなぞると複数の写真をまとめて選べます。
+• ギャラリーはピンチで拡大・縮小でき、PINやパターンは設定からいつでも変更できます。
+• iPhoneでは、動画を一時ファイルなしで金庫から直接再生します。
 • iPhoneとiPadに対応。
 
 新しいスマホへそのまま、無料
@@ -167,13 +173,13 @@ Private Vaultは、選んだ写真と動画をiPhone・iPadの中の暗号化さ
 
 ## zh-Hans
 
-**Name**: `Private Vault: 私密相册`  
-**Subtitle**: `隐藏照片视频，加密锁定，无需账户`  
-**Keywords**: `隐私,保险箱,相册锁,加锁,私密空间,密码,照片锁,视频锁,保密,离线,安全,图片,保护,秘密,图库,加密相册,隐私相册,私人,应用锁,保险柜,密码锁,pin`
+**Name**: `私密相册：加密隐藏照片视频`  
+**Subtitle**: `相册锁·照片保险箱·无需账号`  
+**Keywords**: `隐私,保险柜,加锁,私密空间,密码,照片锁,视频锁,保密,离线,安全,图片,保护,秘密,图库,隐私相册,私人,应用锁,密码锁,隐私空间,pin,private,vault`
 
 **Promotional Text**:
 ```
-把照片和视频藏进 iPhone、iPad 本机加密的保险箱。无账户、无云端、无广告。免费存 100 项，一次付费终身无限。
+把照片和视频藏进 iPhone、iPad 本机加密的保险箱。无账户、无云端、无广告。新功能：双指缩放、更改 PIN、视频即点即播。
 ```
 **Description**:
 ```
@@ -189,6 +195,9 @@ Private Vault 将你选择的照片和视频保存在 iPhone、iPad 本机的加
 • 从照片图库导入时只会复制到保险箱，绝不改动原件。
 • 用 App 内相机拍摄的照片和视频直接进入保险箱，不会存入照片图库。
 • 离开 App 的瞬间自动锁定，并在多任务界面中模糊显示。
+• 可用相册整理照片。长按后拖动，即可一次选择多张。
+• 双指缩放图库，可随时在设置中更改 PIN 或图案。
+• 在 iPhone 上，视频直接从保险箱播放，不生成临时副本。
 • 支持 iPhone 和 iPad。
 
 换新手机，免费带走保险箱
@@ -225,7 +234,7 @@ Private Vault 将你选择的照片和视频保存在 iPhone、iPad 本机的加
 
 **Promotional Text**:
 ```
-अपनी फ़ोटो और वीडियो को iPhone या iPad पर एन्क्रिप्टेड तिजोरी में छिपाएँ। न अकाउंट, न क्लाउड, न विज्ञापन। 100 आइटम मुफ़्त, एक बार भुगतान पर असीमित।
+अपनी फ़ोटो और वीडियो को iPhone या iPad पर एन्क्रिप्टेड तिजोरी में छिपाएँ। न अकाउंट, न क्लाउड, न विज्ञापन।
 ```
 **Description**:
 ```
@@ -277,7 +286,7 @@ Private Vault आपकी चुनी हुई फ़ोटो और वी�
 
 **Promotional Text**:
 ```
-Sembunyikan foto dan video di brankas terenkripsi di iPhone atau iPad. Tanpa akun, tanpa cloud, tanpa iklan. Gratis 100 item, tanpa batas dengan sekali bayar.
+Sembunyikan foto dan video di brankas terenkripsi di iPhone atau iPad. Tanpa akun, tanpa cloud, tanpa iklan.
 ```
 **Description**:
 ```
@@ -323,13 +332,13 @@ BACA SEBELUM MULAI
 
 ## pt-BR
 
-**Name**: `Private Vault: Cofre`  
-**Subtitle**: `Esconda fotos e vídeos`  
-**Keywords**: `secreto,álbum,oculto,privado,galeria,seguro,trancar,senha,cadeado,guardar,proteger,bloqueio,pin`
+**Name**: `Pasta Secreta: Esconder Fotos`  
+**Subtitle**: `Cofre de fotos e vídeos`  
+**Keywords**: `oculto,privado,galeria,seguro,trancar,senha,cadeado,guardar,proteger,bloqueio,ocultar,pin,vault`
 
 **Promotional Text**:
 ```
-Esconda fotos e vídeos num cofre criptografado no seu iPhone ou iPad. Sem conta, sem nuvem, sem anúncios. 100 itens grátis, ilimitado com um único pagamento vitalício.
+Esconda fotos e vídeos num cofre criptografado no seu iPhone ou iPad. Sem conta, sem nuvem, sem anúncios. Novo: zoom, troca de PIN e vídeos na hora.
 ```
 **Description**:
 ```
@@ -345,6 +354,9 @@ NO DIA A DIA
 • Importe da sua fototeca. O app copia cada item para o cofre e nunca mexe nos originais.
 • Fotos e vídeos feitos com a câmera do app vão direto para o cofre, nunca para a fototeca.
 • Bloqueia assim que você sai do app e desfoca a prévia no seletor de apps.
+• Organize as fotos em álbuns. Toque e segure, depois arraste para selecionar várias de uma vez.
+• Use o gesto de pinça para ampliar a galeria e troque seu PIN ou padrão quando quiser nos Ajustes.
+• No iPhone, os vídeos são reproduzidos direto do cofre, sem cópia temporária.
 • Feito para iPhone e iPad.
 
 CELULAR NOVO? LEVE O COFRE, GRÁTIS
@@ -381,7 +393,7 @@ LEIA ANTES DE COMEÇAR
 
 **Promotional Text**:
 ```
-Прячьте фото и видео в зашифрованный сейф прямо на iPhone или iPad. Без аккаунта, облака и рекламы. 100 файлов бесплатно, безлимит за один пожизненный платёж.
+Прячьте фото и видео в зашифрованный сейф прямо на iPhone или iPad. Без аккаунта, облака и рекламы.
 ```
 **Description**:
 ```
@@ -427,13 +439,13 @@ Private Vault хранит выбранные вами фото и видео в
 
 ## es-MX
 
-**Name**: `Private Vault: Fotos Secretas`  
-**Subtitle**: `Esconde videos: álbum con PIN`  
-**Keywords**: `bóveda,oculto,privado,galería,seguro,cifrado,candado,contraseña,ocultar,guardar,proteger,imágenes`
+**Name**: `Ocultar fotos y videos: Bóveda`  
+**Subtitle**: `Álbum secreto con PIN`  
+**Keywords**: `carpeta,oculto,privado,galería,seguro,cifrado,candado,contraseña,esconder,proteger,secretas`
 
 **Promotional Text**:
 ```
-Oculta fotos y videos en una bóveda cifrada en tu iPhone o iPad. Sin cuenta, sin nube, sin anuncios. 100 elementos gratis, ilimitado con un solo pago de por vida.
+Oculta fotos y videos en una bóveda cifrada en tu iPhone o iPad. Sin cuenta, sin nube, sin anuncios. Nuevo: zoom, cambio de PIN y videos al instante.
 ```
 **Description**:
 ```
@@ -449,6 +461,9 @@ DÍA A DÍA
 • Importa desde tu fototeca. La app copia cada elemento a la bóveda y nunca toca tus originales.
 • Las fotos y videos de la cámara de la app van directo a la bóveda, nunca a tu fototeca.
 • Se bloquea en cuanto sales de la app y difumina la vista previa en el selector de apps.
+• Organiza tus fotos en álbumes. Mantén presionado y arrastra para seleccionar varias a la vez.
+• Pellizca para hacer zoom en la galería y cambia tu PIN o patrón cuando quieras en Configuración.
+• En iPhone, los videos se reproducen directo desde la bóveda, sin copia temporal.
 • Hecha para iPhone y iPad.
 
 ¿CELULAR NUEVO? LLEVA TU BÓVEDA, GRATIS
@@ -479,13 +494,13 @@ LEE ANTES DE EMPEZAR
 
 ## de-DE
 
-**Name**: `Private Vault: Tresor`  
-**Subtitle**: `Fotos und Videos verstecken`  
-**Keywords**: `geheim,album,privat,safe,versteckt,sperren,sicher,galerie,bilder,passwort,schützen,offline,pin`
+**Name**: `Bilder verstecken: Tresor`  
+**Subtitle**: `Foto- & Video-Album mit PIN`  
+**Keywords**: `fotos,geheim,privat,safe,versteckt,sperren,sicher,galerie,passwort,schützen,offline,ordner,vault`
 
 **Promotional Text**:
 ```
-Verstecke Fotos und Videos in einem verschlüsselten Tresor auf iPhone oder iPad. Kein Konto, keine Cloud, keine Werbung. 100 Dateien gratis, unbegrenzt mit einer Zahlung.
+Verstecke Fotos und Videos in einem verschlüsselten Tresor auf iPhone oder iPad. Kein Konto, keine Cloud, keine Werbung. Neu: Zoom, PIN ändern, Videos starten sofort.
 ```
 **Description**:
 ```
@@ -501,6 +516,9 @@ IM ALLTAG
 • Importiere aus deiner Fotomediathek. Die App kopiert jedes Objekt in den Tresor und rührt deine Originale nie an.
 • Fotos und Videos aus der App-Kamera landen direkt im Tresor, nie in deiner Mediathek.
 • Sperrt sofort, wenn du die App verlässt, und verschleiert die Vorschau im App-Umschalter.
+• Ordne Fotos in Alben. Halte gedrückt und ziehe, um viele auf einmal auszuwählen.
+• Zoome die Galerie mit zwei Fingern und ändere PIN oder Muster jederzeit in den Einstellungen.
+• Auf dem iPhone werden Videos direkt aus dem Tresor abgespielt, ohne temporäre Kopie.
 • Für iPhone und iPad.
 
 NEUES HANDY? TRESOR MITNEHMEN, GRATIS
@@ -531,13 +549,13 @@ BITTE VOR DEM START LESEN
 
 ## tr
 
-**Name**: `Private Vault: Kasa`  
-**Subtitle**: `Fotoğraf ve video gizle`  
-**Keywords**: `gizli,albüm,özel,şifre,güvenli,galeri,resim,saklama,koruma,şifreleme,kilitle,gizlilik,pin`
+**Name**: `Fotoğraf Gizle: Gizli Albüm`  
+**Subtitle**: `Video gizle, şifreli kasa`  
+**Keywords**: `özel,şifre,güvenli,galeri,resim,saklama,koruma,şifreleme,kilitle,gizlilik,pin,photo,vault`
 
 **Promotional Text**:
 ```
-Fotoğraf ve videolarını iPhone veya iPad'inde şifreli bir kasada gizle. Hesap yok, bulut yok, reklam yok. 100 öğe ücretsiz, tek seferlik ödemeyle ömür boyu sınırsız.
+Fotoğraf ve videolarını iPhone veya iPad'inde şifreli bir kasada gizle. Hesap yok, bulut yok, reklam yok. Yeni: yakınlaştırma, PIN değiştirme, videolar anında açılır.
 ```
 **Description**:
 ```
@@ -553,6 +571,9 @@ GÜNLÜK KULLANIM
 • Fotoğraf arşivinden içe aktar. Uygulama her öğeyi kasaya kopyalar ve orijinallere asla dokunmaz.
 • Uygulama içi kamerayla çekilen fotoğraf ve videolar doğrudan kasaya gider, fotoğraf arşivine asla.
 • Uygulamadan çıktığın anda kilitlenir ve uygulama değiştiricide önizlemeyi bulanıklaştırır.
+• Fotoğrafları albümlerde düzenle. Basılı tut ve sürükleyerek birçoğunu aynı anda seç.
+• Galeride iki parmakla yakınlaştır, PIN'ini veya desenini istediğin zaman Ayarlar'dan değiştir.
+• iPhone'da videolar geçici kopya olmadan doğrudan kasadan oynatılır.
 • iPhone ve iPad için.
 
 YENİ TELEFON MU? KASANI TAŞI, ÜCRETSİZ
@@ -580,3 +601,278 @@ BAŞLAMADAN ÖNCE OKU
 5. Yeni telefon mu? Kasanı taşı — Kendi Wi-Fi'ınla telefondan telefona. Ücretsiz.
 6. 100 öğe ücretsiz — Tek ödemeyle sınırsız. Abonelik yok.
 7. Arka kapı yok — Kasanı biz bile açamayız
+
+## zh-Hant
+
+**Name**: `私密相簿：加密隱藏照片影片`  
+**Subtitle**: `相簿鎖・照片保險箱・免帳號`  
+**Keywords**: `隱私,保險櫃,加鎖,私密空間,密碼,照片鎖,影片鎖,保密,離線,安全,圖片,保護,秘密,圖庫,隱藏相簿,私人,密碼鎖,相冊,pin,private,vault`
+
+**Promotional Text**:
+```
+把照片和影片藏進 iPhone、iPad 裡的加密保險箱。免帳號、不用雲端、沒有廣告。新功能：雙指縮放、更改 PIN、影片即點即播。
+```
+**Description**:
+```
+Private Vault 將你選擇的照片和影片保存在 iPhone 或 iPad 上的加密保險箱中。免帳號、不用雲端、沒有廣告。
+
+真正的加密，不只是鎖定畫面
+• 每張照片和每段影片都在這台裝置上以 AES-256-GCM 加密。
+• 保險箱金鑰由你的 PIN 碼或圖形，搭配裝置 Secure Enclave 中的金鑰共同保護，該金鑰永遠不會離開這台裝置。
+• 兩道鎖：App 會先要求裝置本身的鎖定（Face ID、Touch ID 或密碼），再要求你的 PIN 碼或圖形。
+• 沒有帳號，也沒有伺服器。App 不會把你的照片、影片或 PIN 碼傳送到任何地方。
+
+日常使用
+• 從「照片」匯入。App 會把每個項目複製到保險箱，絕不更動你的原始檔案。
+• 用 App 內相機拍攝的照片和影片會直接存入保險箱，不會進入你的照片圖庫。
+• 一離開 App 就立即上鎖，並在 App 切換器中模糊預覽畫面。
+• 可用相簿整理照片。按住後拖曳，即可一次選取多張。
+• 雙指縮放圖庫，隨時可在設定中更改 PIN 或圖形。
+• 在 iPhone 上，影片直接從保險箱播放，不產生暫存副本。
+• 支援 iPhone 與 iPad。App 介面目前為英文。
+
+換新手機？保險箱一起帶走，免費
+• 「Move to a new phone」會透過你自己的 Wi-Fi，把保險箱從舊手機直接傳到新手機。全程保持加密，不經過網際網路。
+• 可選擇將加密備份存到你指定的資料夾，例如 iCloud 雲碟。即使刪除 App 或遺失手機，也能用 52 字元的復原金鑰還原。免費。
+
+價格
+• 免費：最多 100 張照片和影片，含所有安全功能。
+• Lifetime Premium：一次付費即可無限量。不是訂閱。支援「家人共享」。
+
+開始前請務必閱讀
+• 任何人（包括開發者）都無法重設你的 PIN 碼或查看你的保險箱。請妥善保管復原金鑰：這是還原備份的唯一方法。
+• 輸錯 3 次後，下一次嘗試前需等待 1 分鐘，之後依序為 5 分鐘、15 分鐘和 1 小時。
+• 保險箱不包含在 iCloud 或電腦備份中。請開啟 App 的加密備份並保管好復原金鑰，否則刪除 App 或重置裝置時，保險箱也會被清除。
+• 無法承受遺失的資料，請另外保留副本。
+```
+**In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `照片和影片無限量。只需付費一次。`
+
+**스크린샷 문구** (순서대로):
+
+1. 隱藏照片和影片 — 放進只有你能打開的保險箱
+2. 兩道鎖，不只一道 — 先 Face ID 或密碼，再輸入 PIN 碼
+3. 輕鬆匯入 — 複製到保險箱，原始檔案不變
+4. 免帳號、無伺服器 — 不會傳送任何資料給我們。不追蹤。
+5. 換新手機？保險箱帶著走 — 透過 Wi-Fi 手機直傳。免費。
+6. 100 項免費 — 一次付費無限量。不是訂閱。
+7. 沒有後門 — 連我們也打不開你的保險箱
+
+## fr-FR
+
+**Name**: `Cacher photos: coffre secret`  
+**Subtitle**: `Dossier secret, album à code`  
+**Keywords**: `caché,privé,galerie,image,vidéos,mot de passe,cadenas,verrou,chiffré,sécurité,pin,vault`
+
+**Promotional Text**:
+```
+Cachez photos et vidéos dans un coffre chiffré sur votre iPhone ou iPad. Sans compte, sans cloud, sans pub. Nouveau : zoom, changement de code, lecture vidéo immédiate.
+```
+**Description**:
+```
+Private Vault conserve les photos et vidéos que vous choisissez dans un coffre chiffré sur votre iPhone ou iPad. Sans compte, sans cloud, sans pub.
+
+UN VRAI CHIFFREMENT, PAS UN SIMPLE ÉCRAN DE VERROUILLAGE
+• Chaque photo et vidéo est chiffrée sur cet appareil avec AES-256-GCM.
+• La clé du coffre est protégée par votre code PIN ou votre schéma, associé à une clé de la Secure Enclave de l’appareil. Cette clé ne quitte jamais l’appareil.
+• Deux verrous : l’app demande d’abord le verrouillage de l’appareil (Face ID, Touch ID ou code), puis votre code PIN ou votre schéma.
+• Ni compte ni serveur. L’app n’envoie vos photos, vidéos ou code PIN nulle part.
+
+AU QUOTIDIEN
+• Importez depuis Photos. L’app copie chaque élément dans le coffre et ne touche jamais à vos originaux.
+• Les photos et vidéos prises avec l’appareil photo intégré vont directement dans le coffre, jamais dans votre photothèque.
+• Se verrouille dès que vous quittez l’app et floute son aperçu dans le sélecteur d’apps.
+• Classez vos photos en albums. Touchez longuement puis faites glisser pour en sélectionner plusieurs à la fois.
+• Pincez pour zoomer dans la galerie, et changez votre code ou votre schéma à tout moment dans les Réglages.
+• Sur iPhone, les vidéos se lisent directement depuis le coffre, sans copie temporaire.
+• Conçu pour iPhone et iPad.
+
+NOUVEAU TÉLÉPHONE ? EMPORTEZ VOTRE COFFRE, GRATUITEMENT
+• « Passer à un nouveau téléphone » envoie le coffre directement de l’ancien téléphone au nouveau via votre propre Wi-Fi. Il reste chiffré tout du long et ne passe jamais par Internet.
+• Sauvegarde chiffrée facultative dans le dossier de votre choix, comme iCloud Drive. Si vous supprimez l’app ou perdez le téléphone, restaurez le coffre avec votre clé de récupération de 52 caractères. Gratuit.
+
+PRIX
+• Gratuit : jusqu’à 100 photos et vidéos, avec toutes les fonctions de sécurité.
+• Lifetime Premium : illimité, en un seul paiement. Sans abonnement. Partage familial pris en charge.
+
+À LIRE AVANT DE COMMENCER
+• Personne, pas même le développeur, ne peut réinitialiser votre code PIN ni voir votre coffre. Gardez votre clé de récupération en lieu sûr : c’est le seul moyen de restaurer une sauvegarde.
+• Après 3 essais erronés, vous attendez 1 minute avant le suivant, puis 5 minutes, 15 minutes et 1 heure.
+• Le coffre ne fait pas partie des sauvegardes iCloud ou ordinateur. Activez la sauvegarde chiffrée de l’app et gardez votre clé de récupération, sinon supprimer l’app ou réinitialiser l’appareil efface le coffre.
+• Gardez des copies séparées de tout ce que vous ne pouvez pas vous permettre de perdre.
+```
+**In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `Photos et vidéos illimitées. Payez une fois.`
+
+**스크린샷 문구** (순서대로):
+
+1. Cachez photos et vidéos — Dans un coffre que vous seul pouvez ouvrir
+2. Deux verrous, pas un seul — Face ID ou code, puis votre PIN
+3. Import facile — Copiés dans le coffre, originaux intacts
+4. Sans compte ni serveur — Rien ne nous est envoyé. Aucun pistage.
+5. Nouveau téléphone ? — De téléphone à téléphone via votre Wi-Fi. Gratuit.
+6. 100 éléments gratuits — Illimité en un paiement. Sans abonnement.
+7. Aucune porte dérobée — Même nous ne pouvons pas ouvrir votre coffre
+
+## it
+
+**Name**: `Foto segrete: nascondi video`  
+**Subtitle**: `Cassaforte, album con PIN`  
+**Keywords**: `nascosto,privato,galleria,immagini,password,lucchetto,blocco,sicuro,cifrato,cartella,vault`
+
+**Promotional Text**:
+```
+Nascondi foto e video in una cassaforte crittografata su iPhone o iPad. Senza account, cloud o pubblicità. Novità: zoom, cambio PIN e video che partono subito.
+```
+**Description**:
+```
+Private Vault conserva le foto e i video che scegli in una cassaforte crittografata sul tuo iPhone o iPad. Niente account, niente cloud, niente pubblicità.
+
+VERA CRITTOGRAFIA, NON SOLO UNA SCHERMATA DI BLOCCO
+• Ogni foto e video viene crittografato su questo dispositivo con AES-256-GCM.
+• La chiave della cassaforte è protetta dal tuo PIN o dalla tua sequenza insieme a una chiave nel Secure Enclave del dispositivo, che non lascia mai il dispositivo.
+• Due blocchi: l’app chiede prima il blocco del dispositivo (Face ID, Touch ID o codice), poi il tuo PIN o la tua sequenza.
+• Nessun account e nessun server. L’app non invia foto, video o PIN da nessuna parte.
+
+USO QUOTIDIANO
+• Importa da Foto. L’app copia ogni elemento nella cassaforte e non tocca mai gli originali.
+• Foto e video scattati con la fotocamera dell’app finiscono direttamente nella cassaforte, mai nella tua libreria.
+• Si blocca appena esci dall’app e sfoca l’anteprima nel selettore delle app.
+• Organizza le foto in album. Tieni premuto e trascina per selezionarne molte insieme.
+• Pizzica per ingrandire la galleria e cambia PIN o sequenza quando vuoi nelle Impostazioni.
+• Su iPhone i video si riproducono direttamente dalla cassaforte, senza copia temporanea.
+• Per iPhone e iPad.
+
+NUOVO TELEFONO? PORTA CON TE LA CASSAFORTE, GRATIS
+• “Passa a un nuovo telefono” invia la cassaforte direttamente dal vecchio telefono al nuovo tramite il tuo Wi-Fi. Resta crittografata per tutto il tragitto e non passa mai da Internet.
+• Backup crittografato facoltativo in una cartella a tua scelta, come iCloud Drive. Se elimini l’app o perdi il telefono, puoi ripristinare la cassaforte con la chiave di recupero di 52 caratteri. Gratis.
+
+PREZZO
+• Gratis: fino a 100 foto e video, con tutte le funzioni di sicurezza.
+• Lifetime Premium: illimitato, con un solo pagamento. Nessun abbonamento. Compatibile con In famiglia.
+
+DA LEGGERE PRIMA DI INIZIARE
+• Nessuno, nemmeno lo sviluppatore, può reimpostare il tuo PIN o vedere la tua cassaforte. Conserva la chiave di recupero in un posto sicuro: è l’unico modo per ripristinare un backup.
+• Dopo 3 tentativi errati, attendi 1 minuto prima del successivo, poi 5 minuti, 15 minuti e 1 ora.
+• La cassaforte non fa parte dei backup di iCloud o del computer. Attiva il backup crittografato dell’app e conserva la chiave di recupero, altrimenti eliminando l’app o ripristinando il dispositivo la cassaforte viene cancellata.
+• Conserva copie separate di tutto ciò che non puoi permetterti di perdere.
+```
+**In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `Foto e video illimitati. Paghi una volta.`
+
+**스크린샷 문구** (순서대로):
+
+1. Nascondi foto e video — In una cassaforte che apri solo tu
+2. Due blocchi, non uno — Face ID o codice, poi il tuo PIN
+3. Importazione facile — Copiate dentro, originali intatti
+4. Niente account né server — Non ci viene inviato nulla. Nessun tracciamento.
+5. Nuovo telefono? — Da telefono a telefono via Wi-Fi. Gratis.
+6. 100 elementi gratis — Illimitati con un pagamento. Nessun abbonamento.
+7. Nessuna backdoor — Nemmeno noi possiamo aprire la tua cassaforte
+
+## ar-SA
+
+**Name**: `خزنة الصور: إخفاء الفيديو`  
+**Subtitle**: `قفل الصور، ألبوم سري برمز PIN`  
+**Keywords**: `مخفي,خاص,معرض,كلمة السر,حماية,آمن,تشفير,خصوصية,بدون إنترنت,اخفاء,vault,hide,photo,lock,secret`
+
+**Promotional Text**:
+```
+أخفِ صورك وفيديوهاتك في خزنة مشفّرة على iPhone أو iPad. بلا حساب، بلا سحابة، بلا إعلانات. جديد: تكبير بإصبعين، تغيير رمز PIN، وتشغيل فوري للفيديو.
+```
+**Description**:
+```
+يحفظ Private Vault الصور والفيديوهات التي تختارها في خزنة مشفّرة على iPhone أو iPad. بلا حساب، بلا سحابة، بلا إعلانات.
+
+تشفير حقيقي، لا مجرد شاشة قفل
+• كل صورة وفيديو يُشفَّر على هذا الجهاز باستخدام AES-256-GCM.
+• مفتاح الخزنة محمي برمز PIN أو النمط الخاص بك مع مفتاح في Secure Enclave بالجهاز، وهذا المفتاح لا يغادر الجهاز أبدًا.
+• قفلان: يطلب التطبيق أولًا قفل جهازك (Face ID أو Touch ID أو رمز الدخول)، ثم رمز PIN أو النمط.
+• لا حساب ولا خوادم. لا يرسل التطبيق صورك أو فيديوهاتك أو رمز PIN إلى أي مكان.
+
+الاستخدام اليومي
+• استورد من تطبيق الصور. ينسخ التطبيق كل عنصر إلى الخزنة ولا يلمس النسخ الأصلية أبدًا.
+• الصور والفيديوهات التي تلتقطها بكاميرا التطبيق تذهب مباشرة إلى الخزنة، ولا تُحفظ في مكتبة الصور.
+• يُقفل فور مغادرتك التطبيق ويُموّه معاينته في مبدّل التطبيقات.
+• رتّب صورك في ألبومات. المس مع الاستمرار ثم اسحب لتحديد عدة صور مرة واحدة.
+• كبّر المعرض وصغّره بإصبعين، وغيّر رمز PIN أو النمط متى شئت من الإعدادات.
+• على iPhone، تُشغَّل الفيديوهات مباشرة من الخزنة دون نسخة مؤقتة.
+• مصمم لـ iPhone وiPad.
+
+هاتف جديد؟ خذ خزنتك معك مجانًا
+• ميزة «الانتقال إلى هاتف جديد» ترسل الخزنة مباشرة من هاتفك القديم إلى الجديد عبر شبكة Wi-Fi الخاصة بك. تبقى مشفّرة طوال الطريق ولا تمر عبر الإنترنت أبدًا.
+• نسخة احتياطية مشفّرة اختيارية في مجلد تختاره، مثل iCloud Drive. إذا حذفت التطبيق أو فقدت الهاتف، يمكنك الاستعادة بمفتاح الاسترداد المكوّن من 52 حرفًا. مجانًا.
+
+السعر
+• مجانًا: حتى 100 صورة وفيديو، مع كل ميزات الأمان.
+• Lifetime Premium: غير محدود بدفعة واحدة. بلا اشتراك. يدعم المشاركة العائلية.
+
+يُرجى القراءة قبل البدء
+• لا يمكن لأحد، ولا حتى المطوّر، إعادة تعيين رمز PIN أو الاطلاع على خزنتك. احتفظ بمفتاح الاسترداد في مكان آمن: فهو الطريقة الوحيدة لاستعادة النسخة الاحتياطية.
+• بعد 3 محاولات خاطئة، تنتظر دقيقة واحدة قبل المحاولة التالية، ثم 5 دقائق، ثم 15 دقيقة، ثم ساعة.
+• الخزنة ليست جزءًا من نسخ iCloud أو الكمبيوتر الاحتياطية. فعّل النسخ الاحتياطي المشفّر في التطبيق واحتفظ بمفتاح الاسترداد، وإلا فإن حذف التطبيق أو إعادة ضبط الجهاز يمحو الخزنة.
+• احتفظ بنسخ منفصلة من كل ما لا تستطيع تحمّل فقدانه.
+```
+**In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `صور وفيديوهات بلا حدود. ادفع مرة واحدة.`
+
+**스크린샷 문구** (순서대로):
+
+1. أخفِ صورك وفيديوهاتك — في خزنة لا يفتحها غيرك
+2. قفلان لا قفل واحد — Face ID أو رمز الدخول، ثم رمز PIN
+3. استيراد سهل — نسخ إلى الخزنة، والأصل يبقى كما هو
+4. بلا حساب ولا خوادم — لا يُرسل إلينا شيء. بلا تتبّع.
+5. هاتف جديد؟ خذ خزنتك — من هاتف إلى هاتف عبر Wi-Fi. مجانًا.
+6. 100 عنصر مجانًا — غير محدود بدفعة واحدة. بلا اشتراك.
+7. لا باب خلفي — حتى نحن لا نستطيع فتح خزنتك
+
+## nl-NL
+
+**Name**: `Foto's verbergen: Fotokluis`  
+**Subtitle**: `Geheim album met pincode`  
+**Keywords**: `verborgen,privé,galerij,afbeeldingen,wachtwoord,slot,vergrendelen,veilig,versleuteld,kluis,vault`
+
+**Promotional Text**:
+```
+Verberg foto's en video's in een versleutelde kluis op iPhone of iPad. Geen account, geen cloud, geen reclame. Nieuw: zoomen, pincode wijzigen, video's direct afspelen.
+```
+**Description**:
+```
+Private Vault bewaart de foto's en video's die je kiest in een versleutelde kluis op je iPhone of iPad. Geen account, geen cloud, geen advertenties.
+
+ECHTE VERSLEUTELING, NIET ALLEEN EEN VERGRENDELSCHERM
+• Elke foto en video wordt op dit apparaat versleuteld met AES-256-GCM.
+• De sleutel van de kluis wordt beschermd door je pincode of patroon samen met een sleutel in de Secure Enclave van het apparaat. Die sleutel verlaat het apparaat nooit.
+• Twee sloten: de app vraagt eerst de vergrendeling van je apparaat (Face ID, Touch ID of toegangscode) en daarna je pincode of patroon.
+• Geen account en geen servers. De app stuurt je foto's, video's of pincode nergens naartoe.
+
+DAGELIJKS GEBRUIK
+• Importeer uit Foto's. De app kopieert elk item naar de kluis en raakt je originelen nooit aan.
+• Foto's en video's die je met de camera in de app maakt, gaan direct de kluis in, nooit naar je fotobibliotheek.
+• Vergrendelt zodra je de app verlaat en vervaagt het voorbeeld in de appkiezer.
+• Orden foto's in albums. Houd ingedrukt en sleep om er meerdere tegelijk te selecteren.
+• Knijp om in de galerij te zoomen en wijzig je pincode of patroon wanneer je wilt in Instellingen.
+• Op iPhone spelen video's direct af vanuit de kluis, zonder tijdelijke kopie.
+• Voor iPhone en iPad.
+
+NIEUWE TELEFOON? NEEM JE KLUIS MEE, GRATIS
+• 'Verhuis naar een nieuwe telefoon' stuurt de kluis rechtstreeks van je oude naar je nieuwe telefoon via je eigen wifi. Hij blijft de hele weg versleuteld en gaat nooit via het internet.
+• Optionele versleutelde back-up naar een map die je kiest, zoals iCloud Drive. Verwijder je de app of raak je je telefoon kwijt, dan zet je alles terug met je herstelsleutel van 52 tekens. Gratis.
+
+PRIJS
+• Gratis: tot 100 foto's en video's, met alle beveiligingsfuncties.
+• Lifetime Premium: onbeperkt, met één betaling. Geen abonnement. Delen met gezin wordt ondersteund.
+
+LEES DIT VOORDAT JE BEGINT
+• Niemand, ook de ontwikkelaar niet, kan je pincode opnieuw instellen of je kluis inzien. Bewaar je herstelsleutel op een veilige plek: het is de enige manier om een back-up terug te zetten.
+• Na 3 foute pogingen wacht je 1 minuut tot de volgende poging, daarna 5 minuten, 15 minuten en 1 uur.
+• De kluis zit niet in iCloud- of computerback-ups. Zet de versleutelde back-up van de app aan en bewaar je herstelsleutel, anders wordt de kluis gewist als je de app verwijdert of het apparaat opnieuw instelt.
+• Bewaar aparte kopieën van alles wat je niet kwijt mag raken.
+```
+**In-App Purchase** (Lifetime Premium 현지화): Display Name `Lifetime Premium` / Description `Foto's en video's onbeperkt. Eén betaling.`
+
+**스크린샷 문구** (순서대로):
+
+1. Verberg foto's en video's — In een kluis die alleen jij kunt openen
+2. Twee sloten, niet één — Face ID of code, dan je pincode
+3. Makkelijk importeren — Gekopieerd, originelen blijven staan
+4. Geen account, geen servers — We ontvangen niets. Geen tracking.
+5. Nieuwe telefoon? — Van telefoon naar telefoon via wifi. Gratis.
+6. 100 items gratis — Onbeperkt met één betaling. Geen abonnement.
+7. Geen achterdeur — Zelfs wij kunnen je kluis niet openen

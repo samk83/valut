@@ -1,6 +1,6 @@
 # STATUS — JellyDock PrivateVault
 
-Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
+Last Updated: 2026-12-07 (10개 언어 App Preview 영상 + 스토어 문구)
 
 | Task / Thread | Status | Progress | Last Updated | Next Action | Owner Action | Branch |
 |---|---|---|---|---|---|---|
@@ -36,3 +36,4 @@ Last Updated: 2026-12-06 (ASO 문구 + 앱 안 별점 요청)
 | 외부 보안 감사 | TODO | 0 | 2026-10-30 | 견적 조사 | 비용 승인 (L3) | - |
 
 GitHub Actions: 사용하지 않음.
+| 10개 언어 App Preview 영상 + 스토어 문구 (소비 상위국) | REVIEW | 영상 10개(886x1920, 24초, + 9MB 이하 사본, 공유 폴더 privatevault/appstore-video-10/), listing.json에 zh-Hant·fr-FR·it·ar-SA·nl-NL 추가 + 기존 5개 언어 앨범 문장, build.py 글자 수 검사 통과 | 2026-12-07 | 다음 버전(1.1.5 이후)에서 언어 추가 + 영상 업로드 | App Store Connect 입력·제출 승인(L3) | aso/store-video-10-locales |
